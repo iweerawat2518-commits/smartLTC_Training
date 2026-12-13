@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5">
+<title>BN SMART ELDERLY CARE – Training & Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --emerald:#047857; --fresh:#10B981; --mint:#ECFDF5; --white:#FFFFFF; --dark:#064E3B; --orange:#F59E0B; --red:#EF4444;
+  --ink:#10241c; --ink-2:#4b5f57; --ink-3:#7a8b84; --line:#d8e6df; --line-2:#e9f1ed; --bg:#f3f8f5; --card:#ffffff;
+  --good:#0aac23; --critical:#dc3c3d; --s-pre:#257de0; --s-post:#047857; --muted-bar:#c2c2c2;
+  --radius:16px; --radius-sm:10px; --shadow:0 1px 2px rgba(6,78,59,.06),0 8px 24px rgba(6,78,59,.07);
+  --sidebar:264px; --top:68px;
+  font-family:"Noto Sans Thai","Sarabun","Leelawadee UI",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6}
+body{min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--emerald)}
+h1,h2,h3,h4{margin:0;line-height:1.35;color:var(--dark)}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ---------- Top bar ---------- */
+.topbar{position:fixed;inset:0 0 auto 0;height:var(--top);z-index:40;display:flex;align-items:center;gap:12px;padding:0 18px;
+  background:rgba(255,255,255,.82);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer}
+.brand svg{flex:none}
+.brand-txt{min-width:0}
+.brand-name{font-weight:700;color:var(--dark);letter-spacing:.3px;font-size:1.02rem;white-space:nowrap}
+.brand-sub{font-size:.76rem;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:var(--mint);border:1px solid #bfe9d6;font-size:.88rem;max-width:260px}
+.user-chip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.role-tag{font-size:.72rem;background:var(--emerald);color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.icon-btn{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.icon-btn:hover{background:var(--mint)}
+#menuBtn{display:none}
+/* ---------- Sidebar ---------- */
+.sidebar{position:fixed;top:var(--top);bottom:0;left:0;width:var(--sidebar);z-index:30;overflow-y:auto;padding:14px 12px 24px;
+  background:linear-gradient(180deg,#ffffff 0%,#f4fbf7 100%);border-right:1px solid var(--line)}
+.nav-group{margin:12px 8px 4px;font-size:.74rem;font-weight:600;color:var(--ink-3);letter-spacing:.4px;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin:2px 0;border:0;border-radius:12px;background:transparent;
+  text-align:left;cursor:pointer;color:var(--ink);font-size:.95rem}
+.nav-item:hover{background:var(--mint)}
+.nav-item.active{background:var(--emerald);color:#fff;box-shadow:0 6px 16px rgba(4,120,87,.22)}
+.nav-item.active svg{stroke:#fff}
+.nav-item svg{flex:none;stroke:var(--emerald)}
+.nav-badge{margin-left:auto;background:var(--orange);color:#111;border-radius:999px;font-size:.72rem;padding:0 8px;font-weight:700}
+.side-foot{margin:18px 10px 0;font-size:.76rem;color:var(--ink-3)}
+.scrim{display:none}
+/* ---------- Main ---------- */
+.main{margin-left:var(--sidebar);padding:calc(var(--top) + 20px) 24px 48px;min-height:100vh}
+.wrap{max-width:1320px;margin:0 auto}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px;margin-bottom:16px}
+.page-head h1{font-size:1.45rem}
+.page-head .desc{color:var(--ink-2);font-size:.92rem;margin-top:2px}
+.page-head .tools{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--mint);border:1px solid #c7ecdb;color:var(--dark);border-radius:var(--radius-sm);padding:10px 14px;font-size:.9rem;margin-bottom:16px}
+.hint svg{flex:none;margin-top:2px;stroke:var(--emerald)}
+.hint.warn{background:#fff8eb;border-color:#f8d79a;color:#6b4300}
+.hint.warn svg{stroke:#b26b00}
+.hint.err{background:#fff1f1;border-color:#f6c1c1;color:#7f1d1d}
+.hint.err svg{stroke:var(--critical)}
+.card{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card h3{font-size:1.02rem;margin-bottom:4px}
+.card .sub{color:var(--ink-2);font-size:.84rem;margin-bottom:10px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:16px}
+.kpi{position:relative;background:#fff;border:1px solid var(--line-2);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);overflow:hidden}
+.kpi::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--fresh)}
+.kpi.k-blue::before{background:var(--s-pre)} .kpi.k-dark::before{background:var(--emerald)} .kpi.k-orange::before{background:var(--orange)} .kpi.k-red::before{background:var(--red)}
+.kpi .lbl{font-size:.84rem;color:var(--ink-2);display:flex;gap:8px;align-items:center}
+.kpi .val{font-size:1.9rem;font-weight:700;color:var(--dark);line-height:1.2;margin-top:4px}
+.kpi .val small{font-size:.9rem;font-weight:500;color:var(--ink-2)}
+.kpi .foot{font-size:.78rem;color:var(--ink-3);margin-top:2px}
+.chart-box{position:relative;height:260px}
+.chart-box.tall{height:340px}
+.chart-head{display:flex;align-items:flex-start;gap:8px}
+.chart-head .tbtn{margin-left:auto}
+.summary-list{margin:0;padding-left:20px}
+.summary-list li{margin:4px 0}
+.empty{padding:30px 16px;text-align:center;color:var(--ink-2)}
+.empty svg{stroke:var(--ink-3);margin-bottom:6px}
+/* ---------- Buttons & forms ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);cursor:pointer;font-weight:500;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--mint)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.btn.primary:hover{background:#036a4d}
+.btn.fresh{background:var(--fresh);border-color:var(--fresh);color:#fff}
+.btn.warn{background:var(--orange);border-color:var(--orange);color:#1b1300}
+.btn.danger{background:#fff;border-color:#f3b4b4;color:#b91c1c}
+.btn.danger:hover{background:#fff1f1}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:34px;padding:4px 10px;font-size:.86rem;border-radius:10px}
+.btn.lg{min-height:56px;padding:12px 22px;font-size:1.08rem;border-radius:14px}
+.btn.block{width:100%}
+.btn svg{flex:none}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:.9rem;font-weight:500;color:var(--dark)}
+.field .req{color:var(--red)}
+.field .help{font-size:.8rem;color:var(--ink-3)}
+.field .ferr{font-size:.82rem;color:#b91c1c;display:none}
+.field.invalid .ferr{display:block}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:var(--red);background:#fff8f8}
+input[type=text],input[type=password],input[type=number],input[type=date],input[type=datetime-local],input[type=search],input[type=tel],select,textarea{
+  width:100%;min-height:46px;padding:9px 12px;border:1px solid #c9dcd3;border-radius:12px;background:#fff;outline:none}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--fresh);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+input[readonly]{background:#f3f7f5}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>.field{flex:1 1 180px}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--emerald);flex:none}
+.switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:.9rem}
+.switch input{appearance:none;width:46px;height:26px;border-radius:999px;background:#cfd8d4;position:relative;cursor:pointer;transition:.2s;flex:none;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked{background:var(--emerald)}
+.switch input:checked::after{left:23px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:12px}
+.filters .field{margin:0;flex:1 1 170px;max-width:300px}
+.filters .grow{flex:2 1 240px;max-width:none}
+/* ---------- Table ---------- */
+.table-wrap{width:100%;overflow-x:auto;border:1px solid var(--line-2);border-radius:var(--radius-sm);background:#fff}
+table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line-2);text-align:left;vertical-align:top}
+.tbl th{background:#f2faf6;color:var(--dark);font-weight:600;white-space:nowrap;position:sticky;top:0}
+.tbl th.sortable{cursor:pointer;user-select:none}
+.tbl th.sortable:hover{background:#e3f5ec}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr:hover td{background:#fbfefc}
+.tbl .nowrap{white-space:nowrap}
+.tbl-foot{font-size:.82rem;color:var(--ink-3);margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap;border:1px solid transparent}
+.b-pass{background:#e7f8ea;color:#0b6b1b;border-color:#bfe8c6}
+.b-fail{background:#fdecec;color:#9b1c1c;border-color:#f6c6c6}
+.b-warn{background:#fff6e0;color:#7a4b00;border-color:#f6dca0}
+.b-info{background:#e8f1fd;color:#1b4f99;border-color:#c5dbf6}
+.b-mute{background:#eef2f0;color:#4b5f57;border-color:#dde6e1}
+.b-ok{background:var(--mint);color:var(--dark);border-color:#c7ecdb}
+/* ---------- Modal / toast / loading ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(6,30,22,.45);z-index:80;display:flex;align-items:flex-start;justify-content:center;padding:5vh 14px;overflow-y:auto}
+.modal{background:#fff;border-radius:20px;width:min(620px,100%);box-shadow:0 30px 80px rgba(0,0,0,.25);animation:pop .16s ease-out}
+.modal.lg{width:min(980px,100%)} .modal.sm{width:min(440px,100%)}
+@keyframes pop{from{transform:translateY(8px);opacity:.4}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.modal-h h3{font-size:1.1rem}
+.modal-h .x{margin-left:auto}
+.modal-b{padding:18px 20px;max-height:none}
+.modal-f{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line-2);background:#fafdfb;border-radius:0 0 20px 20px}
+#toasts{position:fixed;right:16px;bottom:16px;z-index:120;display:flex;flex-direction:column;gap:8px;max-width:min(420px,calc(100vw - 32px))}
+.toast{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#0f2a20;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:.92rem;animation:pop .16s}
+.toast.ok{background:#065f46} .toast.err{background:#991b1b} .toast.warn{background:#92400e}
+#loading{position:fixed;inset:0;z-index:110;display:none;place-items:center;background:rgba(243,248,245,.6);backdrop-filter:blur(2px)}
+#loading.on{display:grid}
+.spinner{display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff;padding:22px 28px;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line-2)}
+.spin{width:40px;height:40px;border-radius:50%;border:4px solid #cdeee0;border-top-color:var(--emerald);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.skeleton{height:120px;border-radius:var(--radius);background:linear-gradient(90deg,#eef5f1 25%,#f7fbf9 50%,#eef5f1 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+/* ---------- Hero / exam ---------- */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:stretch;margin-bottom:16px}
+.hero-main{background:linear-gradient(135deg,#047857 0%,#059669 55%,#10B981 100%);color:#fff;border-radius:22px;padding:22px 24px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(4,120,87,.25)}
+.hero-main h2{color:#fff;font-size:1.35rem}
+.hero-main p{margin:6px 0 14px;opacity:.95;font-size:.95rem}
+.hero-main .btn{border-color:rgba(255,255,255,.7)}
+.hero-main .btn.white{background:#fff;color:var(--dark)}
+.hero-main .btn.glass{background:rgba(255,255,255,.15);color:#fff}
+.hero-main::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09)}
+.hero-side{display:flex;flex-direction:column;justify-content:center}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:0;list-style:none}
+.steps li{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:.86rem;color:var(--ink-2)}
+.steps li b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e3efe9;color:var(--dark);font-size:.8rem}
+.steps li.on{border-color:var(--emerald);color:var(--dark);background:var(--mint)}
+.steps li.on b{background:var(--emerald);color:#fff}
+.steps li.done b{background:var(--fresh);color:#fff}
+.narrow{max-width:760px;margin:0 auto}
+.sess-card{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;margin-bottom:10px}
+.sess-card:hover{border-color:var(--fresh);background:#f8fdfb}
+.test-card{display:flex;flex-direction:column;gap:8px;padding:16px;border:2px solid var(--line);border-radius:16px;background:#fff}
+.test-card.can{border-color:var(--fresh)}
+.test-card.prefer{box-shadow:0 0 0 4px rgba(16,185,129,.18)}
+.person{display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--mint);border:1px solid #c7ecdb;margin-bottom:16px}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--emerald);color:#fff;font-weight:700;font-size:1.3rem;flex:none}
+.exam-top{position:sticky;top:var(--top);z-index:20;background:rgba(243,248,245,.94);backdrop-filter:blur(6px);padding:10px 0 12px;margin-bottom:6px}
+.exam-meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.92rem}
+.timer{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.timer.low{background:#fff6e0;border-color:#f6c560;color:#7a4b00}
+.timer.crit{background:#fdecec;border-color:#f2a3a3;color:#9b1c1c}
+.progress{height:12px;border-radius:999px;background:#dcebe4;overflow:hidden;margin-top:8px}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--fresh),var(--emerald));border-radius:999px;transition:width .25s}
+.q-card{padding:22px}
+.q-cat{display:inline-block;font-size:.8rem;color:var(--emerald);background:var(--mint);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.q-no{font-size:.95rem;color:var(--ink-2);font-weight:600}
+.q-text{font-size:1.28rem;font-weight:600;color:var(--dark);margin:6px 0 16px}
+.opt{display:flex;gap:14px;align-items:center;width:100%;min-height:64px;padding:12px 16px;margin-bottom:10px;border:2px solid #cfe2d9;border-radius:16px;background:#fff;
+  cursor:pointer;text-align:left;font-size:1.08rem;transition:.12s}
+.opt:hover{border-color:var(--fresh);background:#f6fdf9}
+.opt .let{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid #9fc9b6;font-weight:700;color:var(--dark);background:#fff}
+.opt.sel{border-color:var(--emerald);background:#e9f8f1;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.opt.sel .let{background:var(--emerald);border-color:var(--emerald);color:#fff}
+.q-nav{display:flex;gap:10px;margin-top:8px}
+.q-nav .btn{flex:1}
+.q-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:14px}
+.q-grid button{min-height:44px;border-radius:12px;border:2px solid #cfe2d9;background:#fff;font-weight:700;cursor:pointer}
+.q-grid button.ans{background:var(--fresh);border-color:var(--fresh);color:#fff}
+.q-grid button.cur{outline:3px solid var(--orange);outline-offset:1px}
+.legend-mini{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--ink-2);margin-top:8px}
+.legend-mini i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;border:2px solid #cfe2d9}
+.review-item{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid var(--line-2)}
+.review-item .n{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#e3efe9;font-weight:700}
+.review-item.miss .n{background:#fdecec;color:#9b1c1c}
+.review-item .t{flex:1;min-width:0}
+.review-item .a{font-weight:600;color:var(--dark)}
+.result{text-align:center;padding:28px 18px}
+.score-ring{width:180px;height:180px;margin:10px auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--emerald) calc(var(--p)*1%),#dcebe4 0)}
+.score-ring>div{width:146px;height:146px;border-radius:50%;background:#fff;display:grid;place-items:center;align-content:center}
+.score-ring b{font-size:2.6rem;color:var(--dark);line-height:1}
+.score-ring span{color:var(--ink-2)}
+.pill-big{display:inline-block;padding:6px 18px;border-radius:999px;font-weight:700;font-size:1.05rem;margin:4px}
+/* ---------- Tabs ---------- */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tab{border:0;background:transparent;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2);font-weight:500}
+.tab.on{color:var(--dark);border-color:var(--emerald)}
+.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;font-size:.92rem}
+.kv dt{color:var(--ink-2)} .kv dd{margin:0;font-weight:500}
+.prac-item{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line-2);border-radius:14px;margin-bottom:8px;background:#fff}
+.prac-item .no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mint);font-weight:700;color:var(--dark)}
+.prac-item .txt{flex:1;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.seg button{border:0;background:#fff;padding:8px 14px;min-width:84px;min-height:44px;cursor:pointer;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on1{background:var(--fresh);color:#fff}
+.seg button.on0{background:#fdecec;color:#9b1c1c}
+.ans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ans-cell{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid var(--line-2);border-radius:10px}
+.ans-cell b{width:28px}
+.ans-cell select{min-height:36px;padding:4px 8px}
+.print-only{display:none}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:.86rem;background:#f2f6f4;padding:2px 6px;border-radius:6px;word-break:break-all}
+.blocker{max-width:640px;margin:12vh auto;padding:24px}
+/* ---------- Responsive ---------- */
+@media (max-width:1100px){ .g3{grid-template-columns:repeat(2,minmax(0,1fr))} .hero{grid-template-columns:1fr} }
+@media (max-width:960px){
+  #menuBtn{display:inline-grid}
+  .sidebar{transform:translateX(-102%);transition:transform .2s;box-shadow:0 10px 40px rgba(0,0,0,.2)}
+  body.nav-open .sidebar{transform:none}
+  body.nav-open .scrim{display:block;position:fixed;inset:var(--top) 0 0 0;background:rgba(0,0,0,.3);z-index:25}
+  .main{margin-left:0;padding:calc(var(--top) + 14px) 14px 40px}
+  .g2,.g3{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .brand-sub{display:none}
+  .brand-name{font-size:.86rem;overflow:hidden;text-overflow:ellipsis}
+  .brand-txt{overflow:hidden}
+  .brand svg{width:38px;height:38px}
+  .steps{gap:6px;margin-bottom:12px;flex-wrap:nowrap}
+  .steps li{padding:4px;font-size:0;gap:0}
+  .steps li.on{font-size:.84rem;padding:4px 12px 4px 4px;gap:6px}
+  .steps li b{font-size:.8rem}
+  .user-chip .nm{display:none}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px}
+  .kpi .val{font-size:1.5rem}
+  .q-text{font-size:1.14rem}
+  .q-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .kv{grid-template-columns:1fr}
+  .page-head h1{font-size:1.25rem}
+  .page-head .tools{margin-left:0;width:100%}
+  .chart-box{height:230px}
+  .modal-back{padding:0}
+  .modal{border-radius:0;min-height:100vh}
+  .modal-f{border-radius:0}
+}
+@media print{
+  .topbar,.sidebar,.scrim,.no-print,.tools,.filters,#toasts,#loading,.chart-head .tbtn,.btn{display:none!important}
+  .main{margin:0;padding:0}
+  body{background:#fff;font-size:12px}
+  .card{box-shadow:none;border:0;padding:0}
+  .print-only{display:block}
+  .table-wrap{overflow:visible;border:0}
+  .tbl th{position:static}
+  .tbl th,.tbl td{padding:4px 6px;border:1px solid #bbb}
+  .modal-back{position:static;background:none;padding:0}
+  .modal{box-shadow:none;width:100%}
+  @page{size:A4;margin:12mm}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <button class="icon-btn" id="menuBtn" aria-label="เปิดเมนู"></button>
+  <div class="brand" id="brandHome" title="กลับหน้า Dashboard">
+    <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lg)"/><path d="M24 35s-10-6.2-10-13.1A5.6 5.6 0 0 1 24 18.6a5.6 5.6 0 0 1 10 3.3C34 28.8 24 35 24 35z" fill="#fff"/><path d="M19.5 24.5h3l1.5-3 2 6 1.5-3h3" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 9c-4 0-7 3-7 7 4 0 7-3 7-7z" fill="#ECFDF5"/></svg>
+    <div class="brand-txt">
+      <div class="brand-name">BN SMART ELDERLY CARE</div>
+      <div class="brand-sub">Training &amp; Assessment Management System · รพ.สต.บึงเนียม</div>
+    </div>
+  </div>
+  <div class="top-right" id="topRight"></div>
+</header>
+<nav class="sidebar" id="sidebar" aria-label="เมนูหลัก"></nav>
+<div class="scrim" id="scrim"></div>
+<main class="main"><div class="wrap" id="view"></div></main>
+<div id="modalRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="loading"><div class="spinner"><div class="spin"></div><div id="loadingText">กำลังโหลด…</div></div></div>
+
+<script>
+/* =====================================================================
+ * BN SMART ELDERLY CARE – Training & Assessment System (Frontend)
+ * ไฟล์นี้ให้บริการโดย Google Apps Script HtmlService และติดต่อ Backend ผ่าน google.script.run เท่านั้น
+ * ไม่มีรหัสผ่าน เฉลย หรือข้อมูลลับในไฟล์นี้ – คะแนนทุกครั้งคำนวณที่ Server
+ * ===================================================================== */
+'use strict';
+
+/** ค่ากำหนดกลาง (จุดเดียว) */
+const APP_CONFIG = {
+  // URL ของ Web App ที่ Deploy แล้ว (ใช้เป็นลิงก์ให้ อสม. และปุ่ม "เปิดระบบ" เมื่อเปิดไฟล์นี้นอก Apps Script)
+  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzdKTyE1-xb5gGYn9mpyKhNa5KQDil4oRkL_a12imxXkMznJC-k-x1V2-P8JtgczKJASw/exec',
+  API_TIMEOUT_MS: 60000,
+  SUBMIT_RETRY: 3,
+  CHART_COLORS: { pre: '#257de0', post: '#047857', pass: '#0aac23', fail: '#dc3c3d', muted: '#c2c2c2', grid: '#e7e7e7', tick: '#666666',
+    levels: ['#064e3b', '#05664a', '#06855f', '#10a37a', '#34c08f'] }
+};
+
+/* ---------------- ตัวช่วยพื้นฐาน ---------------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = (s) => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtN = (n, d) => (n === null || n === undefined || n === '' || isNaN(n)) ? '-' : Number(n).toLocaleString('th-TH', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+const fmtDate = (iso, timeToo) => { if (!iso) return '-'; const d = new Date(iso); if (isNaN(d)) return esc(iso); return d.toLocaleString('th-TH', timeToo === false ? { timeZone: 'Asia/Bangkok', dateStyle: 'medium' } : { timeZone: 'Asia/Bangkok', dateStyle: 'medium', timeStyle: 'short' }); };
+const fmtDay = (ymd) => ymd ? fmtDate(ymd + 'T00:00:00+07:00', false) : '-';
+const toLocalInput = (iso) => iso ? String(iso).slice(0, 16) : '';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const LETTERS = ['ก', 'ข', 'ค', 'ง'];
+
+const ICONS = {
+  dash: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  pre: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M9 12h6M9 16h4"/>',
+  post: '<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="m9 14 2 2 4-4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  hand: '<path d="M7 11V5a1.5 1.5 0 0 1 3 0v5"/><path d="M10 10V4a1.5 1.5 0 0 1 3 0v6"/><path d="M13 10V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3 15.5a1.6 1.6 0 0 1 2.4-2.1L7 15"/>',
+  score: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  report: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  retry: '<path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/>',
+  quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/>',
+  import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5M15 12H3"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  warn: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17v.01"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+  eye: '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>',
+  print: '<path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>',
+  xls: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 13l4 5M13 13l-4 5"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+  play: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  left: '<path d="m15 18-6-6 6-6"/>', right: '<path d="m9 18 6-6-6-6"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
+};
+const ic = (n, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
+
+/* ---------------- สถานะแอป ---------------- */
+const S = {
+  config: null, token: sessionStorage.getItem('bn_staff_token') || '', user: null, view: 'dashboard', params: {},
+  dashSession: '', sessionsCache: null, exam: null, idleTimer: null, charts: []
+};
+
+/* ---------------- การติดต่อ Backend ---------------- */
+function hasGas() { return typeof google !== 'undefined' && google.script && google.script.run; }
+/** เรียกฟังก์ชัน Backend: คืน Promise ของ data หรือ reject {code,message} */
+function hasHttpApi() { return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec/.test(APP_CONFIG.GAS_WEB_APP_URL || ''); }
+function handleApiResult(r, resolve, reject) {
+  if (r && r.ok) { resolve(r.data); return; }
+  const e = r || { code: 'SERVER_ERROR', message: 'ไม่ได้รับข้อมูลจากระบบ' };
+  if (e.code === 'AUTH_REQUIRED' || e.code === 'AUTH_EXPIRED') onAuthLost(e.message);
+  if (e.code === 'PASSWORD_CHANGE_REQUIRED') { if (S.user) S.user.mustChange = true; go('password'); }
+  reject(e);
+}
+/** เรียก Backend ผ่าน HTTP (doPost) เมื่อเปิดไฟล์นอก Apps Script */
+function httpApi(fn, args) {
+  return new Promise((resolve, reject) => {
+    const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const t = setTimeout(() => { if (ctl) ctl.abort(); reject({ code: 'TIMEOUT', message: 'การเชื่อมต่อใช้เวลานานเกินไป กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }); }, APP_CONFIG.API_TIMEOUT_MS);
+    fetch(APP_CONFIG.GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }),
+      redirect: 'follow', cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
+      .then((res) => res.text())
+      .then((txt) => {
+        clearTimeout(t);
+        let r; try { r = JSON.parse(txt); } catch (x) {
+          reject({ code: 'NO_DOPOST', message: 'Web App ยังไม่รองรับการเชื่อมต่อจากภายนอก กรุณาอัปเดต Code.gs (มี doPost) แล้ว Deploy เวอร์ชันใหม่ โดยตั้งค่า "ผู้มีสิทธิ์เข้าถึง: ทุกคน"' }); return;
+        }
+        handleApiResult(r, resolve, reject);
+      })
+      .catch((err) => { clearTimeout(t); console.error(err); reject({ code: 'NETWORK', message: 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบอินเทอร์เน็ต และตรวจว่า Web App ตั้งค่าการเข้าถึงเป็น "ทุกคน"' }); });
+  });
+}
+function api(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  if (!hasGas() && hasHttpApi()) return httpApi(fn, args);
+  return new Promise((resolve, reject) => {
+    if (!hasGas()) { reject({ code: 'NO_GAS', message: 'หน้านี้ต้องเปิดผ่าน URL ของ Google Apps Script Web App' }); return; }
+    let done = false;
+    const t = setTimeout(() => { if (done) return; done = true; reject({ code: 'TIMEOUT', message: 'การเชื่อมต่อใช้เวลานานเกินไป กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่' }); }, APP_CONFIG.API_TIMEOUT_MS);
+    google.script.run
+      .withSuccessHandler((r) => {
+        if (done) return; done = true; clearTimeout(t);
+        if (r && r.ok) { resolve(r.data); return; }
+        const e = r || { code: 'SERVER_ERROR', message: 'ไม่ได้รับข้อมูลจากระบบ' };
+        if (e.code === 'AUTH_REQUIRED' || e.code === 'AUTH_EXPIRED') onAuthLost(e.message);
+        if (e.code === 'PASSWORD_CHANGE_REQUIRED') { if (S.user) S.user.mustChange = true; go('password'); }
+        reject(e);
+      })
+      .withFailureHandler((err) => {
+        if (done) return; done = true; clearTimeout(t);
+        console.error(err);
+        reject({ code: 'NETWORK', message: 'ไม่สามารถเชื่อมต่อระบบได้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง' });
+      })[fn].apply(null, args);
+  });
+}
+/** เรียก API ของเจ้าหน้าที่ (แนบ Token) */
+function sapi(fn, payload) { touchIdle(); return api(fn, S.token, payload); }
+function loading(on, text) { $('#loading').classList.toggle('on', !!on); $('#loadingText').textContent = text || 'กำลังโหลด…'; }
+async function withLoading(p, text) { loading(true, text); try { return await p; } finally { loading(false); } }
+function showErr(e, fallback) {
+  if (!e) return;
+  if (e.code === 'AUTH_REQUIRED' || e.code === 'AUTH_EXPIRED' || e.code === 'PASSWORD_CHANGE_REQUIRED') return;
+  toast(e.message || fallback || 'เกิดข้อผิดพลาด', 'err');
+}
+function toast(msg, type, ms) {
+  const el = document.createElement('div');
+  el.className = 'toast ' + (type || 'ok');
+  el.innerHTML = ic(type === 'err' ? 'warn' : (type === 'warn' ? 'info' : 'check'), 18) + '<div>' + esc(msg) + '</div>';
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), ms || (type === 'err' ? 6500 : 3500));
+}
+
+/* ---------------- Modal ---------------- */
+function openModal(o) {
+  const back = document.createElement('div');
+  back.className = 'modal-back';
+  back.innerHTML = '<div class="modal ' + (o.size || '') + '" role="dialog" aria-modal="true"><div class="modal-h"><h3>' + esc(o.title) + '</h3><button class="icon-btn x" data-x aria-label="ปิด">' + ic('x') + '</button></div><div class="modal-b"></div><div class="modal-f"></div></div>';
+  const body = $('.modal-b', back), foot = $('.modal-f', back);
+  if (typeof o.body === 'string') body.innerHTML = o.body; else if (o.body) body.appendChild(o.body);
+  const close = () => { back.remove(); if (o.onClose) o.onClose(); };
+  (o.actions || [{ label: 'ปิด' }]).forEach((a) => {
+    const b = document.createElement('button');
+    b.className = 'btn ' + (a.cls || '');
+    b.innerHTML = (a.icon ? ic(a.icon, 18) : '') + esc(a.label);
+    b.onclick = async () => { if (!a.onClick) { close(); return; } const r = await a.onClick(back, close); if (r !== false && a.autoClose !== false) close(); };
+    foot.appendChild(b);
+  });
+  if (!o.actions && !o.footer) foot.style.display = '';
+  $('[data-x]', back).onclick = close;
+  back.addEventListener('mousedown', (e) => { if (e.target === back && !o.sticky) close(); });
+  $('#modalRoot').appendChild(back);
+  const f = $('input,select,textarea', body); if (f && !o.noFocus) setTimeout(() => { if (!back.contains(document.activeElement)) f.focus(); }, 50);
+  return { el: back, close: close };
+}
+function confirmBox(message, opt) {
+  opt = opt || {};
+  return new Promise((res) => {
+    openModal({ title: opt.title || 'ยืนยันการทำรายการ', size: 'sm', body: '<p style="margin:0">' + esc(message) + '</p>', onClose: () => res(false), noFocus: true,
+      actions: [{ label: 'ยกเลิก', onClick: (b, c) => { c(); res(false); return false; } },
+        { label: opt.ok || 'ยืนยัน', cls: opt.danger ? 'danger' : 'primary', onClick: (b, c) => { res(true); b.remove(); return false; } }] });
+  });
+}
+function promptBox(title, label, opt) {
+  opt = opt || {};
+  return new Promise((res) => {
+    openModal({ title: title, size: 'sm', onClose: () => res(null),
+      body: '<div class="field"><label>' + esc(label) + ' <span class="req">*</span></label><textarea id="pbx" maxlength="500" placeholder="' + esc(opt.placeholder || '') + '"></textarea><div class="ferr">กรุณากรอกข้อมูล</div></div>',
+      actions: [{ label: 'ยกเลิก', onClick: (b, c) => { c(); res(null); return false; } },
+        { label: opt.ok || 'ยืนยัน', cls: opt.danger ? 'danger' : 'primary', onClick: (b) => { const v = $('#pbx', b).value.trim(); if (v.length < (opt.min || 3)) { $('#pbx', b).closest('.field').classList.add('invalid'); return false; } res(v); b.remove(); return false; } }] });
+  });
+}
+/** แสดง error รายช่องจาก Server (extra.fields) */
+function markFields(root, e, map) {
+  $$('.field.invalid', root).forEach((f) => f.classList.remove('invalid'));
+  const f = e && e.extra && e.extra.fields;
+  if (!f) return false;
+  Object.keys(f).forEach((k) => {
+    const id = (map && map[k]) || k;
+    const inp = $('[name="' + id + '"]', root) || $('#' + id, root);
+    const fld = inp && inp.closest('.field');
+    if (fld) { fld.classList.add('invalid'); const er = $('.ferr', fld); if (er) er.textContent = f[k]; }
+  });
+  return true;
+}
+function formData(root) {
+  const o = {};
+  $$('[name]', root).forEach((el) => { o[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+  return o;
+}
+
+/* ---------------- ตารางข้อมูล (ค้นหา/เรียง) ---------------- */
+function dataTable(container, cfg) {
+  const st = { sort: cfg.sort || null, dir: cfg.dir || 1 };
+  const render = () => {
+    let rows = cfg.rows.slice();
+    if (cfg.filter) rows = rows.filter(cfg.filter);
+    if (st.sort) {
+      const col = cfg.columns.find((c) => c.key === st.sort);
+      rows.sort((a, b) => {
+        let x = a[st.sort], y = b[st.sort];
+        const ex = x === '' || x === null || x === undefined, ey = y === '' || y === null || y === undefined;
+        if (ex && ey) return 0; if (ex) return 1; if (ey) return -1;
+        if (col && col.type === 'num') return (Number(x) - Number(y)) * st.dir;
+        return String(x).localeCompare(String(y), 'th') * st.dir;
+      });
+    }
+    const head = cfg.columns.map((c) => '<th class="' + (c.type === 'num' ? 'num ' : '') + (c.nosort ? '' : 'sortable') + '" data-k="' + esc(c.key) + '">' + esc(c.label) + (st.sort === c.key ? (st.dir > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('');
+    const body = rows.length ? rows.map((r, i) => '<tr>' + cfg.columns.map((c) => {
+      const v = c.render ? c.render(r, i) : (c.type === 'date' ? fmtDate(r[c.key]) : (c.type === 'num' ? (r[c.key] === '' || r[c.key] === null || r[c.key] === undefined ? '' : fmtN(r[c.key], c.dec)) : esc(r[c.key])));
+      return '<td class="' + (c.type === 'num' ? 'num' : '') + (c.cls ? ' ' + c.cls : '') + '">' + v + '</td>';
+    }).join('') + '</tr>').join('') : '<tr><td colspan="' + cfg.columns.length + '"><div class="empty">' + esc(cfg.empty || 'ไม่พบข้อมูล') + '</div></td></tr>';
+    container.innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div><div class="tbl-foot">แสดง ' + fmtN(rows.length) + ' รายการ' + (cfg.rows.length !== rows.length ? ' จากทั้งหมด ' + fmtN(cfg.rows.length) : '') + '</div>';
+    $$('th.sortable', container).forEach((th) => th.onclick = () => { const k = th.dataset.k; if (st.sort === k) st.dir = -st.dir; else { st.sort = k; st.dir = 1; } render(); });
+    if (cfg.after) cfg.after(container, rows);
+    st.visible = rows;
+  };
+  render();
+  return { render: render, state: st };
+}
+
+/* ---------------- Export ไฟล์ ---------------- */
+function safeCell(v) { return (typeof v === 'string' && /^[=+\-@]/.test(v)) ? "'" + v : v; }
+function tableToAoa(t) {
+  const aoa = [];
+  if (t.title) aoa.push([t.title]);
+  aoa.push(t.columns.map((c) => c.label));
+  t.rows.forEach((r) => aoa.push(t.columns.map((c) => { const v = r[c.key]; if (v === null || v === undefined) return ''; if (c.type === 'date' && v) return fmtDate(v); return safeCell(v); })));
+  return aoa;
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function exportFile(rep, format, baseName) {
+  const name = (baseName || rep.title).replace(/[\\/:*?"<>|]/g, '_') + '_' + new Date().toISOString().slice(0, 10);
+  const head = [[rep.title], [(rep.session ? rep.session.name + ' วันที่ ' + rep.session.dateTh + ' | ' : '') + (rep.org || '')], ['ออกรายงานเมื่อ ' + (rep.generatedAtTh || fmtDate(new Date().toISOString()))], []];
+  if (format === 'XLSX' && window.XLSX) {
+    const wb = XLSX.utils.book_new();
+    let aoa = head.slice();
+    rep.tables.forEach((t, i) => { aoa = aoa.concat(tableToAoa(t)); if (i < rep.tables.length - 1) aoa.push([]); });
+    if (rep.tables[0] && rep.tables[0].legend) { aoa.push([]); rep.tables[0].legend.forEach((l) => aoa.push([l])); }
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!cols'] = (rep.tables[0] ? rep.tables[0].columns : []).map((c) => ({ wch: Math.max(8, Math.min(40, c.label.length + 6)) }));
+    XLSX.utils.book_append_sheet(wb, ws, 'รายงาน');
+    XLSX.writeFile(wb, name + '.xlsx');
+    return;
+  }
+  if (format === 'XLSX') toast('ไม่สามารถโหลดตัวสร้างไฟล์ Excel ได้ ระบบส่งออกเป็น CSV (เปิดด้วย Excel ได้) แทน', 'warn');
+  const lines = [];
+  const csvCell = (v) => { v = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  head.forEach((h) => lines.push(h.map(csvCell).join(',')));
+  rep.tables.forEach((t) => { tableToAoa(t).forEach((r) => lines.push(r.map(csvCell).join(','))); lines.push(''); });
+  downloadBlob(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }), name + '.csv');
+}
+async function exportReport(type, sessionId, format, basis) {
+  try {
+    const rep = await withLoading(sapi('exportData', { type: type, sessionId: sessionId, format: format, basis: basis }), 'กำลังเตรียมไฟล์…');
+    if (format === 'GSHEET') {
+      openModal({ title: 'สร้าง Google Sheets แล้ว', size: 'sm', body: '<p>สร้างไฟล์ "' + esc(rep.name) + '" ใน Google Drive ของเจ้าของระบบแล้ว</p><p><a href="' + esc(rep.url) + '" target="_blank" rel="noopener">เปิดไฟล์ Google Sheets</a> (ดาวน์โหลดเป็น Excel ได้จากเมนู ไฟล์ → ดาวน์โหลด)</p>' });
+      return;
+    }
+    exportFile(rep, format);
+    toast('ส่งออกไฟล์เรียบร้อย');
+  } catch (e) { showErr(e); }
+}
+
+/* ---------------- Charts ---------------- */
+function destroyCharts() { S.charts.forEach((c) => { try { c.destroy(); } catch (e) { } }); S.charts = []; }
+function chartBase(extra) {
+  const C = APP_CONFIG.CHART_COLORS;
+  return Object.assign({
+    responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { labels: { color: '#333', usePointStyle: true, pointStyle: 'rectRounded', font: { family: 'Noto Sans Thai' } } },
+      tooltip: { titleFont: { family: 'Noto Sans Thai' }, bodyFont: { family: 'Noto Sans Thai' } } },
+    scales: { x: { grid: { color: C.grid }, ticks: { color: C.tick, font: { family: 'Noto Sans Thai' } }, border: { color: '#c2c2c2' } },
+      y: { beginAtZero: true, grid: { color: C.grid }, ticks: { color: C.tick, precision: 0, font: { family: 'Noto Sans Thai' } }, border: { color: '#c2c2c2' } } }
+  }, extra || {});
+}
+function makeChart(canvasId, cfg) {
+  if (!window.Chart) return null;
+  const el = document.getElementById(canvasId);
+  if (!el) return null;
+  const ch = new Chart(el, cfg);
+  S.charts.push(ch);
+  return ch;
+}
+function chartCard(id, title, sub, tableHtml, tall) {
+  return '<div class="card"><div class="chart-head"><div><h3>' + esc(title) + '</h3><div class="sub">' + esc(sub || '') + '</div></div>' +
+    '<button class="btn sm ghost tbtn" data-tgl="' + id + '">' + ic('table', 16) + 'ตาราง</button></div>' +
+    '<div class="chart-box' + (tall ? ' tall' : '') + '" id="box_' + id + '"' + (window.Chart ? '' : ' hidden') + '><canvas id="' + id + '" role="img" aria-label="' + esc(title) + '"></canvas></div>' +
+    '<div id="tbl_' + id + '"' + (window.Chart ? ' hidden' : '') + '>' + tableHtml + '</div></div>';
+}
+function miniTable(head, rows) {
+  return '<div class="table-wrap"><table class="tbl"><thead><tr>' + head.map((h, i) => '<th class="' + (i ? 'num' : '') + '">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map((r) => '<tr>' + r.map((v, i) => '<td class="' + (i ? 'num' : '') + '">' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+
+/* ---------------- เมนู / สิทธิ์ ---------------- */
+const VIEWS = {
+  dashboard: { label: 'Dashboard', icon: 'dash', group: 'main' },
+  examPre: { label: 'ทำแบบทดสอบก่อนเรียน', icon: 'pre', group: 'main', go: () => go('exam', { prefer: 'PRE' }) },
+  examPost: { label: 'ทำแบบทดสอบหลังเรียน', icon: 'post', group: 'main', go: () => go('exam', { prefer: 'POST' }) },
+  participants: { label: 'ทะเบียนผู้เข้าอบรม', icon: 'users', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  sessions: { label: 'รอบอบรม / เปิด-ปิดสอบ', icon: 'cal', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  practical: { label: 'ประเมินภาคปฏิบัติ', icon: 'hand', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  scores: { label: 'ผลคะแนนรายบุคคล', icon: 'score', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  reports: { label: 'รายงานผลการอบรม', icon: 'report', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  reattempts: { label: 'คำขอสอบใหม่', icon: 'retry', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
+  questions: { label: 'จัดการข้อสอบ', icon: 'quiz', group: 'admin', roles: ['ADMIN'] },
+  importExport: { label: 'นำเข้า/ส่งออกข้อมูล', icon: 'import', group: 'admin', roles: ['ADMIN'] },
+  users: { label: 'จัดการผู้ใช้งาน', icon: 'user', group: 'admin', roles: ['ADMIN'] },
+  settings: { label: 'ตั้งค่าระบบ', icon: 'gear', group: 'admin', roles: ['ADMIN'] }
+};
+function canSee(v) { const d = VIEWS[v]; if (!d || !d.roles) return true; return !!(S.user && d.roles.indexOf(S.user.role) >= 0); }
+function renderNav() {
+  const groups = { main: 'เมนูหลัก', staff: 'เจ้าหน้าที่ / วิทยากร', admin: 'ผู้ดูแลระบบ' };
+  let h = '';
+  Object.keys(groups).forEach((g) => {
+    const items = Object.keys(VIEWS).filter((k) => VIEWS[k].group === g && canSee(k));
+    if (!items.length) return;
+    h += '<div class="nav-group">' + groups[g] + '</div>';
+    items.forEach((k) => {
+      const active = S.view === k || (S.view === 'exam' && ((k === 'examPre' && S.params.prefer === 'PRE') || (k === 'examPost' && S.params.prefer === 'POST')));
+      h += '<button class="nav-item' + (active ? ' active' : '') + '" data-nav="' + k + '">' + ic(VIEWS[k].icon) + '<span>' + esc(VIEWS[k].label) + '</span>' + (k === 'reattempts' && S.pendingReq ? '<span class="nav-badge">' + S.pendingReq + '</span>' : '') + '</button>';
+    });
+  });
+  if (!S.user) h += '<div class="nav-group">เจ้าหน้าที่</div><button class="nav-item" data-act="login">' + ic('login') + '<span>เข้าสู่ระบบเจ้าหน้าที่</span></button>';
+  else h += '<div class="nav-group">บัญชี</div><button class="nav-item" data-nav="password">' + ic('key') + '<span>เปลี่ยนรหัสผ่าน</span></button><button class="nav-item" data-act="logout">' + ic('logout') + '<span>ออกจากระบบ</span></button>';
+  h += '<div class="side-foot">' + esc(S.config && S.config.settings ? S.config.settings.ORG_NAME : 'รพ.สต.บึงเนียม') + '<br>เวอร์ชัน ' + esc(S.config ? S.config.version : '') + '</div>';
+  $('#sidebar').innerHTML = h;
+  $$('#sidebar [data-nav]').forEach((b) => b.onclick = () => { const k = b.dataset.nav; closeNav(); if (VIEWS[k] && VIEWS[k].go) VIEWS[k].go(); else go(k); });
+  $$('#sidebar [data-act]').forEach((b) => b.onclick = () => { closeNav(); if (b.dataset.act === 'login') openLogin(); else logout(); });
+  renderTop();
+}
+function renderTop() {
+  const r = $('#topRight');
+  if (S.user) r.innerHTML = '<div class="user-chip">' + ic('user', 18) + '<b class="nm">' + esc(S.user.name) + '</b><span class="role-tag">' + esc(S.user.role === 'ADMIN' ? 'ADMIN' : 'TRAINER') + '</span></div><button class="icon-btn" id="topLogout" title="ออกจากระบบ" aria-label="ออกจากระบบ">' + ic('logout') + '</button>';
+  else r.innerHTML = '<button class="btn sm" id="topLogin">' + ic('login', 18) + '<span>เจ้าหน้าที่</span></button>';
+  const a = $('#topLogin'); if (a) a.onclick = () => openLogin();
+  const b = $('#topLogout'); if (b) b.onclick = () => logout();
+}
+function closeNav() { document.body.classList.remove('nav-open'); }
+
+/** เปลี่ยนหน้าจอ (ตรวจสิทธิ์ก่อน) */
+async function go(view, params) {
+  params = params || {};
+  if (S.exam && S.exam.phase === 'taking' && view !== 'exam') {
+    const okLeave = await confirmBox('กำลังทำแบบทดสอบอยู่ หากออกจากหน้านี้ คำตอบยังถูกเก็บไว้ในเครื่องนี้ และกลับมาทำต่อได้ภายในเวลาที่กำหนด ต้องการออกหรือไม่?', { ok: 'ออกจากหน้าทำข้อสอบ' });
+    if (!okLeave) return;
+  }
+  if (VIEWS[view] && VIEWS[view].roles && !S.user) { openLogin(() => go(view, params)); return; }
+  if (VIEWS[view] && !canSee(view)) { toast('บัญชีของท่านไม่มีสิทธิ์ใช้งานเมนูนี้', 'err'); return; }
+  if (S.user && S.user.mustChange && view !== 'password') view = 'password';
+  destroyCharts();
+  S.view = view; S.params = params;
+  renderNav();
+  window.scrollTo(0, 0);
+  const fn = RENDER[view] || RENDER.dashboard;
+  try { await fn(params); } catch (e) { console.error(e); showErr(e); }
+}
+function setView(html) { $('#view').innerHTML = html; }
+function pageHead(title, desc, tools) {
+  return '<div class="page-head"><div><h1>' + esc(title) + '</h1>' + (desc ? '<div class="desc">' + esc(desc) + '</div>' : '') + '</div><div class="tools">' + (tools || '') + '</div></div>';
+}
+function hint(text, type) { return '<div class="hint ' + (type || '') + '">' + ic(type === 'warn' ? 'warn' : (type === 'err' ? 'warn' : 'info'), 18) + '<div>' + text + '</div></div>'; }
+
+/* ---------------- Login / Session ---------------- */
+function openLogin(after, msg) {
+  if ($('#loginForm')) return;
+  const m = openModal({
+    title: 'เข้าสู่ระบบเจ้าหน้าที่', size: 'sm',
+    body: '<form id="loginForm" autocomplete="on"><div style="text-align:center;margin-bottom:10px">' + $('.brand svg').outerHTML + '<div style="font-weight:700;color:var(--dark)">BN SMART ELDERLY CARE</div><div style="font-size:.85rem;color:var(--ink-2)">สำหรับผู้ดูแลระบบและวิทยากรเท่านั้น<br>อสม. ไม่ต้องเข้าสู่ระบบเพื่อทำแบบทดสอบ</div></div>' +
+      (msg ? hint(esc(msg), 'warn') : '') +
+      '<div class="field"><label for="lgU">ชื่อผู้ใช้ (Username)</label><input type="text" id="lgU" name="username" autocomplete="username" autocapitalize="off" required></div>' +
+      '<div class="field"><label for="lgP">รหัสผ่าน (Password)</label><div style="display:flex;gap:6px"><input type="password" id="lgP" name="password" autocomplete="current-password" required><button type="button" class="icon-btn" id="lgEye" aria-label="แสดง/ซ่อนรหัสผ่าน" title="แสดง/ซ่อนรหัสผ่าน">' + ic('eye') + '</button></div></div>' +
+      '<div id="lgErr"></div><button class="btn primary block lg" type="submit">' + ic('login') + 'เข้าสู่ระบบ</button></form>',
+    actions: []
+  });
+  $('.modal-f', m.el).style.display = 'none';
+  $('#lgEye').onclick = () => { const p = $('#lgP'); p.type = p.type === 'password' ? 'text' : 'password'; };
+  $('#loginForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const u = $('#lgU').value.trim(), p = $('#lgP').value;
+    if (!u || !p) { $('#lgErr').innerHTML = hint('กรุณากรอกชื่อผู้ใช้และรหัสผ่าน', 'err'); return; }
+    try {
+      const d = await withLoading(api('authenticateUser', { username: u, password: p }), 'กำลังตรวจสอบ…');
+      S.token = d.token; S.user = d.user; sessionStorage.setItem('bn_staff_token', d.token);
+      m.close(); startIdle(d.timeoutMinutes);
+      toast('ยินดีต้อนรับ ' + d.user.name);
+      if (d.user.mustChange) { go('password'); return; }
+      refreshPending();
+      if (after) after(); else if (S.view === 'dashboard' || S.view === 'exam') { if (S.exam && S.exam.phase !== 'taking') S.exam = null; go('participants'); } else go(S.view, S.params);
+    } catch (e) { $('#lgErr').innerHTML = hint(esc(e.message), 'err'); $('#lgP').select(); }
+  };
+}
+function onAuthLost(msg) {
+  const had = !!S.user;
+  S.token = ''; S.user = null; sessionStorage.removeItem('bn_staff_token');
+  renderNav();
+  if (had || msg) { const v = S.view, p = S.params; openLogin(() => go(v, p), msg || 'หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบใหม่'); }
+}
+async function logout() {
+  const ok = await confirmBox('ต้องการออกจากระบบหรือไม่?', { ok: 'ออกจากระบบ' });
+  if (!ok) return;
+  try { await api('logoutUser', S.token); } catch (e) { }
+  S.token = ''; S.user = null; sessionStorage.removeItem('bn_staff_token');
+  clearTimeout(S.idleTimer);
+  toast('ออกจากระบบแล้ว');
+  go('dashboard');
+}
+function startIdle(min) { S.idleMin = min || 60; touchIdle(); }
+function touchIdle() {
+  if (!S.token) return;
+  clearTimeout(S.idleTimer);
+  S.idleTimer = setTimeout(() => { if (S.user) { S.token = ''; S.user = null; sessionStorage.removeItem('bn_staff_token'); renderNav(); go('dashboard'); openLogin(null, 'หมดเวลาการใช้งาน (ไม่มีการใช้งาน ' + S.idleMin + ' นาที) กรุณาเข้าสู่ระบบใหม่'); } }, (S.idleMin || 60) * 60000);
+}
+async function refreshPending() {
+  if (!S.user || S.user.role !== 'ADMIN') { S.pendingReq = 0; return; }
+  try { const l = await sapi('listReattempts', { status: 'PENDING' }); S.pendingReq = l.length; renderNav(); } catch (e) { }
+}
+async function loadSessions(force) {
+  if (S.sessionsCache && !force) return S.sessionsCache;
+  const d = await sapi('listSessions');
+  S.sessionsCache = d;
+  return d;
+}
+function sessionOptions(list, sel, allowAll) {
+  return (allowAll ? '<option value="">— ทุกรอบอบรม —</option>' : '') + list.map((s) => '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(fmtDay(s.date)) + ')' + (s.status !== 'ACTIVE' ? ' – ปิดแล้ว' : '') + '</option>').join('');
+}
+function defaultSessionId(list) { const a = list.filter((s) => s.status === 'ACTIVE')[0] || list[0]; return a ? a.id : ''; }
+
+/* =====================================================================
+ * หน้าจอต่าง ๆ
+ * ===================================================================== */
+const RENDER = {};
+
+/* ---------- 1. Dashboard ---------- */
+RENDER.dashboard = async function () {
+  const st = S.config.settings || {};
+  setView(
+    '<div class="hero"><div class="hero-main"><h2>' + esc(st.PROJECT_NAME || 'โครงการอบรม อสม.') + '</h2><p>' + esc(st.ORG_NAME || '') + ' · ' + esc(st.AREA_NAME || '') + '<br>อสม. เริ่มทำแบบทดสอบได้ทันที เพียงกรอกชื่อ–นามสกุล และเลือกหมู่บ้าน ไม่ต้องใช้รหัสผ่าน</p>' +
+    '<div class="row"><button class="btn lg white" id="hPre">' + ic('pre') + 'เริ่มทำแบบทดสอบก่อนเรียน</button><button class="btn lg glass" id="hPost">' + ic('post') + 'แบบทดสอบหลังเรียน</button></div></div>' +
+    '<div class="card hero-side"><div class="field" style="margin:0"><label for="dashSel">รอบอบรมที่แสดง</label><select id="dashSel"><option>กำลังโหลด…</option></select></div><div class="sub" id="dashSessInfo" style="margin-top:8px"></div>' +
+    '<div class="row" style="margin-top:4px"><button class="btn sm" id="dashRefresh">' + ic('refresh', 16) + 'อัปเดตข้อมูล</button></div></div></div>' +
+    '<div id="dashBody"><div class="kpis">' + Array(8).fill('<div class="skeleton" style="height:96px"></div>').join('') + '</div></div>');
+  $('#hPre').onclick = () => go('exam', { prefer: 'PRE' });
+  $('#hPost').onclick = () => go('exam', { prefer: 'POST' });
+  $('#dashRefresh').onclick = () => loadDash();
+  $('#dashSel').onchange = (e) => { S.dashSession = e.target.value; loadDash(); };
+  await loadDash();
+};
+async function loadDash() {
+  let d;
+  try { d = await api('getDashboardData', S.dashSession || ''); } catch (e) { $('#dashBody').innerHTML = hint(esc(e.message), 'err'); return; }
+  destroyCharts();
+  const sel = $('#dashSel');
+  if (sel) {
+    sel.innerHTML = d.sessions.length ? d.sessions.map((s) => '<option value="' + esc(s.id) + '"' + (d.session && s.id === d.session.id ? ' selected' : '') + '>' + esc(s.name) + ' (' + esc(fmtDay(s.date)) + ')' + (s.status !== 'ACTIVE' ? ' – ปิดแล้ว' : '') + '</option>').join('') : '<option value="">ยังไม่มีรอบอบรม</option>';
+    if (d.session) S.dashSession = d.session.id;
+  }
+  const info = $('#dashSessInfo');
+  if (info) info.innerHTML = d.session ? (esc(d.session.location || '') + (d.session.location ? ' · ' : '') + 'Pre-test: ' + (d.session.pre.open ? '<span class="badge b-pass">เปิดอยู่</span>' : '<span class="badge b-mute">ปิด</span>') + ' Post-test: ' + (d.session.post.open ? '<span class="badge b-pass">เปิดอยู่</span>' : '<span class="badge b-mute">ปิด</span>')) : 'ผู้ดูแลระบบยังไม่ได้สร้างรอบอบรม';
+  const k = d.stats.kpi, C = APP_CONFIG.CHART_COLORS;
+  const kp = (cls, label, val, unit, foot) => '<div class="kpi ' + cls + '"><div class="lbl">' + esc(label) + '</div><div class="val">' + val + (unit ? ' <small>' + esc(unit) + '</small>' : '') + '</div><div class="foot">' + (foot || '&nbsp;') + '</div></div>';
+  const gain = (k.gainAvg > 0 ? '+' : '') + fmtN(k.gainAvg, 2);
+  let h = '';
+  if (!d.hasData) h += hint('<b>ยังไม่มีข้อมูลการประเมิน</b> – ตัวเลขทั้งหมดจะแสดงเมื่อผู้เข้าอบรมเริ่มทำแบบทดสอบหรือได้รับการประเมิน', 'warn');
+  h += '<div class="kpis">' +
+    kp('k-dark', 'ผู้เข้าอบรมทั้งหมด', fmtN(k.total), 'คน', d.session && d.session.targetCount ? 'เป้าหมาย ' + fmtN(d.session.targetCount) + ' คน' : 'ลงทะเบียนในรอบนี้') +
+    kp('k-blue', 'ทำ Pre-test แล้ว', fmtN(k.preDone), 'คน', 'ยังไม่ทำ ' + fmtN(k.preNotDone) + ' คน') +
+    kp('', 'ทำ Post-test แล้ว', fmtN(k.postDone), 'คน', 'ยังไม่ทำ ' + fmtN(k.postNotDone) + ' คน') +
+    kp('', 'ผ่านเกณฑ์ Post-test', fmtN(k.postPass), 'คน', 'เกณฑ์ ≥ ' + k.passScore + '/' + k.maxScore + ' คะแนน (ร้อยละ ' + k.passPercent + ')') +
+    kp('k-blue', 'คะแนนเฉลี่ยก่อนเรียน', fmtN(k.preAvg, 2), '/ ' + k.maxScore, 'จาก ' + fmtN(k.preDone) + ' คน') +
+    kp('k-dark', 'คะแนนเฉลี่ยหลังเรียน', fmtN(k.postAvg, 2), '/ ' + k.maxScore, 'จาก ' + fmtN(k.postDone) + ' คน') +
+    kp('', 'คะแนนเฉลี่ยที่เพิ่มขึ้น', k.pairCount ? gain : '0', 'คะแนน', k.pairCount ? 'ผู้ทำครบ 2 ครั้ง ' + k.pairCount + ' คน' + (k.gainPct !== null ? ' (≈' + (k.gainPct > 0 ? '+' : '') + fmtN(k.gainPct, 1) + '%)' : '') : 'ยังไม่มีผู้ทำครบ 2 ครั้ง') +
+    kp('', 'ร้อยละผู้ผ่านเกณฑ์', fmtN(k.postPassPct, 1), '%', 'ของผู้ทำ Post-test') +
+    kp('k-dark', 'ผ่านภาคปฏิบัติ', fmtN(k.practicalPass), 'คน', 'ประเมินแล้ว ' + fmtN(k.practicalDone) + ' คน (≥ ' + k.practicalPassScore + '/' + k.practicalMax + ')') +
+    kp('', 'ร้อยละผ่านภาคปฏิบัติ', fmtN(k.practicalPassPct, 1), '%', 'คะแนนเฉลี่ย ' + fmtN(k.practicalAvg, 2) + '/' + k.practicalMax) +
+    kp('k-orange', 'ยังไม่ได้ทำแบบทดสอบ', fmtN(k.notTested), 'คน', 'ยังไม่ทำทั้ง Pre และ Post') + '</div>';
+  h += '<div class="card" style="margin-bottom:16px"><h3>สรุปผลการอบรม</h3><ul class="summary-list">' + d.stats.summaryText.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+  const lv = d.stats.levels, hist = d.stats.histogram, cat = d.stats.categories, pi = d.stats.practicalItems;
+  h += '<div class="grid g2">' +
+    chartCard('cAvg', 'เปรียบเทียบคะแนนเฉลี่ย Pre-test กับ Post-test', 'คะแนนเต็ม ' + k.maxScore + ' คะแนน', miniTable(['รายการ', 'คะแนนเฉลี่ย', 'จำนวน (คน)'], [['ก่อนเรียน', fmtN(k.preAvg, 2), k.preDone], ['หลังเรียน', fmtN(k.postAvg, 2), k.postDone]])) +
+    chartCard('cPass', 'ผู้ผ่านและไม่ผ่านเกณฑ์ Post-test', 'ผ่านเมื่อได้ ≥ ' + k.passScore + ' คะแนน', miniTable(['ผล', 'จำนวน (คน)', 'ร้อยละ'], [['ผ่าน', k.postPass, fmtN(k.postPassPct, 1)], ['ไม่ผ่าน', k.postFail || 0, k.postDone ? fmtN(100 - k.postPassPct, 1) : '0']])) +
+    chartCard('cHist', 'การกระจายคะแนน', 'จำนวนผู้เข้าอบรมในแต่ละคะแนน ก่อน/หลังเรียน', miniTable(['คะแนน', 'ก่อนเรียน', 'หลังเรียน'], hist.labels.map((l, i) => [l, hist.pre[i], hist.post[i]]).filter((r) => r[1] || r[2]))) +
+    chartCard('cLevel', 'ระดับผลคะแนน', 'ดีเยี่ยม 18–20 · ดีมาก 16–17 · ดี 14–15 · พอใช้ 12–13 · ควรพัฒนา 0–11', miniTable(['ระดับ', 'ก่อนเรียน', 'หลังเรียน'], lv.labels.map((l, i) => [l, lv.pre[i], lv.post[i]]))) +
+    chartCard('cProg', 'ความก้าวหน้าการทำแบบทดสอบและการประเมิน', 'ทำแล้ว / ยังไม่ทำ (คน)', miniTable(['รายการ', 'ทำแล้ว', 'ยังไม่ทำ'], [['Pre-test', k.preDone, k.preNotDone], ['Post-test', k.postDone, k.postNotDone], ['ภาคปฏิบัติ', k.practicalDone, Math.max(0, k.total - k.practicalDone)]])) +
+    chartCard('cCat', 'ผลตามหมวดความรู้ (ร้อยละตอบถูก)', 'เฉพาะการสอบออนไลน์/กระดาษที่มีคำตอบรายข้อ', cat.length ? miniTable(['หมวด', 'ก่อนเรียน %', 'หลังเรียน %'], cat.map((c) => [c.no + '. ' + c.name, c.prePct === null ? '-' : c.prePct, c.postPct === null ? '-' : c.postPct])) : '<div class="empty">ยังไม่มีข้อมูล</div>', true) +
+    chartCard('cPrac', 'คะแนนภาคปฏิบัติรายทักษะ', 'ร้อยละผู้ทำได้ในแต่ละรายการ · ผ่าน ' + k.practicalPass + ' / ไม่ผ่าน ' + (k.practicalFail || 0) + ' คน', pi.length ? miniTable(['รายการ', 'ทำได้ (คน)', 'ร้อยละ'], pi.map((p) => [p.no + '. ' + p.text, p.pass + '/' + p.n, p.pct])) : '<div class="empty">ยังไม่มีข้อมูล</div>', true) +
+    '</div><p class="sub" style="margin-top:12px">ข้อมูลภาพรวมนี้ไม่แสดงชื่อหรือคะแนนรายบุคคล · ปรับปรุงเมื่อ ' + esc(fmtDate(d.generatedAt)) + (window.Chart ? '' : ' · ไม่สามารถโหลดกราฟได้ จึงแสดงเป็นตาราง') + '</p>';
+  $('#dashBody').innerHTML = h;
+  $$('[data-tgl]').forEach((b) => b.onclick = () => { const id = b.dataset.tgl; $('#box_' + id).hidden = !$('#box_' + id).hidden; $('#tbl_' + id).hidden = !$('#tbl_' + id).hidden; });
+  if (!window.Chart) return;
+  const noData = (id, msg) => { const b = $('#box_' + id); if (b) { b.innerHTML = '<div class="empty" style="height:100%;display:grid;place-content:center">' + ic('info', 28) + '<div>' + esc(msg) + '</div></div>'; } };
+  const skip = {};
+  if (!k.preDone && !k.postDone) ['cAvg', 'cHist', 'cLevel', 'cCat'].forEach((id) => { skip[id] = 1; noData(id, 'ยังไม่มีผลแบบทดสอบ'); });
+  if (!k.postDone) { skip.cPass = 1; noData('cPass', 'ยังไม่มีผู้ทำ Post-test'); }
+  if (!k.practicalDone) { skip.cPrac = 1; noData('cPrac', 'ยังไม่มีผลประเมินภาคปฏิบัติ'); }
+  if (!cat.some((c) => c.prePct !== null || c.postPct !== null)) { skip.cCat = 1; noData('cCat', 'ยังไม่มีคำตอบรายข้อ'); }
+  const mk = (id, cfg) => skip[id] ? null : makeChart(id, cfg);
+  const base = chartBase();
+  mk('cAvg', { type: 'bar', data: { labels: ['ก่อนเรียน (Pre-test)', 'หลังเรียน (Post-test)'], datasets: [{ label: 'คะแนนเฉลี่ย', data: [k.preAvg, k.postAvg], backgroundColor: [C.pre, C.post], borderRadius: 4, maxBarThickness: 90 }] },
+    options: chartBase({ plugins: { legend: { display: false } }, scales: { x: base.scales.x, y: Object.assign({}, base.scales.y, { max: k.maxScore, ticks: Object.assign({}, base.scales.y.ticks, { precision: undefined }) }) } }) });
+  mk('cPass', { type: 'doughnut', data: { labels: ['ผ่านเกณฑ์', 'ไม่ผ่านเกณฑ์'], datasets: [{ data: [k.postPass, k.postFail || 0], backgroundColor: [C.pass, C.fail], borderColor: '#fff', borderWidth: 2 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, font: { family: 'Noto Sans Thai' } } } } } });
+  mk('cHist', { type: 'bar', data: { labels: hist.labels, datasets: [{ label: 'ก่อนเรียน', data: hist.pre, backgroundColor: C.pre, borderRadius: 4 }, { label: 'หลังเรียน', data: hist.post, backgroundColor: C.post, borderRadius: 4 }] },
+    options: chartBase({ scales: { x: Object.assign({}, base.scales.x, { title: { display: true, text: 'คะแนน', color: C.tick } }), y: Object.assign({}, base.scales.y, { title: { display: true, text: 'จำนวน (คน)', color: C.tick } }) } }) });
+  mk('cLevel', { type: 'bar', data: { labels: lv.labels, datasets: [{ label: 'ก่อนเรียน', data: lv.pre, backgroundColor: C.pre, borderRadius: 4 }, { label: 'หลังเรียน', data: lv.post, backgroundColor: C.post, borderRadius: 4 }] }, options: chartBase() });
+  mk('cProg', { type: 'bar', data: { labels: ['Pre-test', 'Post-test', 'ภาคปฏิบัติ'], datasets: [
+    { label: 'ทำแล้ว', data: [k.preDone, k.postDone, k.practicalDone], backgroundColor: C.post, borderRadius: 4, borderSkipped: false, borderColor: '#fff', borderWidth: 1 },
+    { label: 'ยังไม่ทำ', data: [k.preNotDone, k.postNotDone, Math.max(0, k.total - k.practicalDone)], backgroundColor: C.muted, borderRadius: 4, borderSkipped: false, borderColor: '#fff', borderWidth: 1 }] },
+    options: chartBase({ indexAxis: 'y', scales: { x: Object.assign({}, base.scales.x, { stacked: true, beginAtZero: true, ticks: Object.assign({}, base.scales.x.ticks, { precision: 0 }) }), y: Object.assign({}, base.scales.y, { stacked: true }) } }) });
+  if (cat.length) mk('cCat', { type: 'bar', data: { labels: cat.map((c) => 'หมวด ' + c.no), datasets: [{ label: 'ก่อนเรียน %', data: cat.map((c) => c.prePct), backgroundColor: C.pre, borderRadius: 4 }, { label: 'หลังเรียน %', data: cat.map((c) => c.postPct), backgroundColor: C.post, borderRadius: 4 }] },
+    options: chartBase({ indexAxis: 'y', plugins: Object.assign({}, base.plugins, { tooltip: { callbacks: { title: (it) => { const c = cat[it[0].dataIndex]; return 'หมวด ' + c.no + ' ' + c.name; } } } }), scales: { x: Object.assign({}, base.scales.x, { max: 100, beginAtZero: true }), y: base.scales.y } }) });
+  if (pi.length) mk('cPrac', { type: 'bar', data: { labels: pi.map((p) => 'ข้อ ' + p.no), datasets: [{ label: 'ร้อยละผู้ทำได้', data: pi.map((p) => p.pct), backgroundColor: C.post, borderRadius: 4 }] },
+    options: chartBase({ indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => pi[it[0].dataIndex].no + '. ' + pi[it[0].dataIndex].text, label: (it) => 'ทำได้ ' + pi[it.dataIndex].pass + '/' + pi[it.dataIndex].n + ' คน (' + it.raw + '%)' } } }, scales: { x: Object.assign({}, base.scales.x, { max: 100, beginAtZero: true }), y: base.scales.y } }) });
+}
+
+/* ---------- 2. ทำแบบทดสอบ (อสม. ไม่ต้อง Login) ---------- */
+const DRAFT_KEY = 'bn_exam_draft';
+function examSteps(cur) {
+  const steps = [['session', 'เลือกรอบอบรม'], ['info', 'กรอกชื่อ–สกุล'], ['confirm', 'ตรวจสอบข้อมูล'], ['taking', 'ทำแบบทดสอบ'], ['result', 'ผลการทดสอบ']];
+  const idx = steps.findIndex((s) => s[0] === cur || (cur === 'review' && s[0] === 'taking'));
+  return '<ol class="steps no-print">' + steps.map((s, i) => '<li class="' + (i === idx ? 'on' : (i < idx ? 'done' : '')) + '"><b>' + (i < idx ? '✓' : i + 1) + '</b>' + s[1] + '</li>').join('') + '</ol>';
+}
+RENDER.exam = async function (params) {
+  const draft = loadDraft();
+  if (draft && (!S.exam || S.exam.phase !== 'taking')) {
+    const left = new Date(draft.exam.deadline || 0).getTime() - Date.now();
+    if (!draft.exam.deadline || left > -60000) {
+      S.exam = draft; S.exam.phase = 'taking';
+      toast('พบแบบทดสอบที่ทำค้างไว้ในเครื่องนี้ ทำต่อได้เลย', 'warn');
+      return renderTaking();
+    }
+    clearDraft();
+  }
+  if (S.exam && S.exam.phase === 'taking') return renderTaking();
+  try { S.config.activeSessions = await api('getActiveSessions'); } catch (e) { }
+  S.exam = { phase: 'session', prefer: params.prefer || '', sessionId: '' };
+  const list = S.config.activeSessions || [];
+  if (list.length === 1) { S.exam.sessionId = list[0].id; S.exam.session = list[0]; return renderInfo(); }
+  renderSessionPick();
+};
+function renderSessionPick() {
+  const list = S.config.activeSessions || [];
+  S.exam.phase = 'session';
+  let h = '<div class="narrow">' + examSteps('session') + pageHead('เลือกรอบอบรม', 'แตะเลือกรอบอบรมที่ท่านเข้าร่วม');
+  if (!list.length) h += hint('ยังไม่มีรอบอบรมที่เปิดให้ทำแบบทดสอบในขณะนี้ กรุณาติดต่อเจ้าหน้าที่ประจำจุดอบรม', 'warn');
+  list.forEach((s) => {
+    h += '<button class="sess-card" data-s="' + esc(s.id) + '"><div class="avatar" style="background:var(--fresh)">' + ic('cal', 24) + '</div><div><div style="font-weight:700;color:var(--dark);font-size:1.05rem">' + esc(s.name) + '</div><div class="sub" style="margin:0">' + esc(fmtDay(s.date)) + (s.location ? ' · ' + esc(s.location) : '') + '</div>' +
+      '<div style="margin-top:4px">' + (s.pre.open ? '<span class="badge b-pass">Pre-test เปิด</span> ' : '<span class="badge b-mute">Pre-test ปิด</span> ') + (s.post.open ? '<span class="badge b-pass">Post-test เปิด</span>' : '<span class="badge b-mute">Post-test ปิด</span>') + '</div></div></button>';
+  });
+  setView(h + '</div>');
+  $$('[data-s]').forEach((b) => b.onclick = () => { S.exam.sessionId = b.dataset.s; S.exam.session = list.find((x) => x.id === b.dataset.s); renderInfo(); });
+}
+function renderInfo(prev) {
+  S.exam.phase = 'info';
+  const st = S.config.settings || {};
+  const v = S.config.villages || [];
+  const p = prev || S.exam.form || {};
+  setView('<div class="narrow">' + examSteps('info') + pageHead('กรอกข้อมูลผู้เข้าอบรม', (S.exam.session ? S.exam.session.name + ' · ' + fmtDay(S.exam.session.date) : '')) +
+    hint('กรอกชื่อ–นามสกุลให้ตรงกับที่ลงทะเบียน แล้วเลือกหมู่บ้านของท่าน <b>ไม่ต้องใช้รหัสผ่านหรือรหัสผู้เข้าอบรม</b>') +
+    '<form class="card" id="infoForm" novalidate>' +
+    '<div class="row"><div class="field" style="flex:0 1 160px"><label for="fPrefix">คำนำหน้า</label><select id="fPrefix" name="prefix"><option value="">ไม่ระบุ</option>' + ['นาย', 'นาง', 'นางสาว'].map((x) => '<option' + (p.prefix === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label for="fFirst">ชื่อ <span class="req">*</span></label><input type="text" id="fFirst" name="firstName" autocomplete="given-name" maxlength="60" value="' + esc(p.firstName || '') + '" placeholder="เช่น สมศรี"><div class="ferr">กรุณากรอกชื่อ</div></div></div>' +
+    '<div class="field"><label for="fLast">นามสกุล <span class="req">*</span></label><input type="text" id="fLast" name="lastName" autocomplete="family-name" maxlength="60" value="' + esc(p.lastName || '') + '" placeholder="เช่น ใจดี"><div class="ferr">กรุณากรอกนามสกุล</div></div>' +
+    '<div class="row"><div class="field" style="flex:2 1 240px"><label for="fVillage">หมู่บ้าน <span class="req">*</span></label><select id="fVillage" name="villageId"><option value="">— เลือกหมู่บ้าน —</option>' +
+    v.map((x) => '<option value="' + esc(x.id) + '" data-moo="' + esc(x.moo) + '"' + (p.villageId === x.id ? ' selected' : '') + '>' + esc(x.name) + (String(x.name).indexOf('หมู่') >= 0 ? '' : ' (หมู่ที่ ' + esc(x.moo) + ')') + '</option>').join('') +
+    '</select><div class="ferr">กรุณาเลือกหมู่บ้าน</div></div><div class="field" style="flex:1 1 120px"><label for="fMoo">หมู่ที่ <span class="req">*</span></label><input type="text" id="fMoo" name="moo" readonly value="' + esc(p.moo || '') + '" placeholder="อัตโนมัติ"><div class="help">ระบบเติมตามหมู่บ้านที่เลือก</div><div class="ferr">กรุณาระบุหมู่ที่</div></div></div>' +
+    '<div class="field"><label for="fOrg">หน่วยบริการ / หน่วยงาน (ถ้ามี)</label><input type="text" id="fOrg" name="organization" maxlength="150" value="' + esc(p.organization || '') + '" placeholder="เช่น อสม. รพ.สต.บึงเนียม"></div>' +
+    '<div class="hint" style="margin-top:4px">' + ic('shield', 18) + '<div><b>การเก็บข้อมูลส่วนบุคคล</b><br>' + esc(st.PDPA_NOTICE || '') + '</div></div>' +
+    '<div class="field"><label class="check"><input type="checkbox" name="consent" id="fConsent"' + (p.consent ? ' checked' : '') + '><span>ข้าพเจ้ารับทราบวัตถุประสงค์การเก็บข้อมูลข้างต้น และยืนยันว่าข้อมูลที่กรอกเป็นของข้าพเจ้า</span></label><div class="ferr">กรุณากดยอมรับก่อนเริ่ม</div></div>' +
+    '<div class="row"><button type="button" class="btn lg" id="infoBack">' + ic('left') + 'ย้อนกลับ</button><button type="submit" class="btn primary lg" style="flex:1">' + ic('check') + 'ตรวจสอบรายชื่อ</button></div>' +
+    '<p class="sub" style="margin:12px 0 0">หมายเหตุ: ระบบไม่ใช้รหัสผ่าน จึงไม่สามารถยืนยันตัวบุคคลได้สมบูรณ์ เจ้าหน้าที่จะตรวจสอบรายชื่อผู้เข้าร่วมอบรมตามขั้นตอนหน้างาน</p></form></div>');
+  const vs = $('#fVillage');
+  vs.onchange = () => { const o = vs.selectedOptions[0]; $('#fMoo').value = o && o.dataset.moo ? o.dataset.moo : ''; };
+  $('#infoBack').onclick = () => { if ((S.config.activeSessions || []).length > 1) renderSessionPick(); else go('dashboard'); };
+  $('#infoForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = formData($('#infoForm'));
+    S.exam.form = f;
+    const errs = {};
+    if (!f.firstName.trim()) errs.firstName = 'กรุณากรอกชื่อ';
+    if (!f.lastName.trim()) errs.lastName = 'กรุณากรอกนามสกุล';
+    if (!f.villageId) errs.villageId = 'กรุณาเลือกหมู่บ้าน';
+    if (!f.moo) errs.moo = 'กรุณาระบุหมู่ที่';
+    if (!f.consent) errs.consent = 'กรุณากดยอมรับก่อนเริ่ม';
+    if (Object.keys(errs).length) { markFields($('#infoForm'), { extra: { fields: errs } }); toast('กรุณากรอกข้อมูลให้ครบถ้วน', 'warn'); return; }
+    try {
+      const d = await withLoading(api('identifyParticipant', Object.assign({ sessionId: S.exam.sessionId }, f)), 'กำลังตรวจสอบรายชื่อ…');
+      S.exam.idResult = d;
+      if (d.ticket) S.exam.ticket = d.ticket;
+      renderConfirm();
+    } catch (e) {
+      if (!markFields($('#infoForm'), e)) showErr(e); else toast(e.message, 'warn');
+    }
+  };
+}
+function testStateBadge(t) {
+  const m = { AVAILABLE: ['b-pass', 'พร้อมทำ'], RETAKE: ['b-info', 'อนุมัติให้ทำใหม่'], DONE: ['b-ok', 'ทำแล้ว'], CLOSED: ['b-mute', 'ยังไม่เปิด/ปิดแล้ว'] }[t.state] || ['b-mute', t.state];
+  return '<span class="badge ' + m[0] + '">' + m[1] + '</span>';
+}
+function renderConfirm() {
+  S.exam.phase = 'confirm';
+  const d = S.exam.idResult;
+  let h = '<div class="narrow">' + examSteps('confirm') + pageHead('ตรวจสอบข้อมูลผู้เข้าอบรม', '');
+  if (d.status === 'AMBIGUOUS' || d.status === 'NOT_FOUND') {
+    h += '<div class="card">' + hint(esc(d.message), 'warn') + '<div class="row"><button class="btn lg" id="cfBack">' + ic('left') + 'แก้ไขข้อมูล</button><button class="btn lg" id="cfHome">กลับหน้าแรก</button></div></div></div>';
+    setView(h);
+    $('#cfBack').onclick = () => renderInfo();
+    $('#cfHome').onclick = () => { S.exam = null; go('dashboard'); };
+    return;
+  }
+  const p = d.participant;
+  h += hint(esc(d.message), d.status === 'FOUND' ? '' : 'warn') +
+    '<div class="person"><div class="avatar">' + esc((p.name.replace(/^(นาย|นางสาว|นาง)/, '') || '?').charAt(0)) + '</div><div><div style="font-weight:700;font-size:1.15rem;color:var(--dark)">' + esc(p.name) + '</div><div class="sub" style="margin:0">' + esc(p.village) + (String(p.village).indexOf('หมู่') >= 0 ? '' : ' หมู่ที่ ' + esc(p.moo)) + (p.organization ? ' · ' + esc(p.organization) : '') + '</div></div>' +
+    '<button class="btn sm" style="margin-left:auto" id="cfEdit">' + ic('edit', 16) + 'ไม่ใช่ข้อมูลของฉัน</button></div>' +
+    '<div class="grid g2">' + d.tests.map((t) => '<div class="test-card' + (t.canStart ? ' can' : '') + (S.exam.prefer === t.type ? ' prefer' : '') + '"><div style="display:flex;gap:8px;align-items:center"><b style="color:var(--dark)">' + esc(t.label) + '</b>' + testStateBadge(t) + '</div><div class="sub" style="margin:0">' + esc(t.message) + '</div>' +
+      (t.canStart ? '<button class="btn primary lg" data-start="' + t.type + '">' + ic('play') + 'เริ่มทำ' + (t.type === 'PRE' ? 'แบบทดสอบก่อนเรียน' : 'แบบทดสอบหลังเรียน') + '</button>' : '') + '</div>').join('') + '</div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn" id="cfRefresh">' + ic('refresh', 18) + 'ตรวจสอบสถานะอีกครั้ง</button><button class="btn" id="cfHome">' + ic('dash', 18) + 'กลับหน้าแรก</button></div></div>';
+  setView(h);
+  $('#cfEdit').onclick = () => renderInfo();
+  $('#cfHome').onclick = () => { S.exam = null; go('dashboard'); };
+  $('#cfRefresh').onclick = async () => {
+    try { const r = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult.tests = r.tests; renderConfirm(); }
+    catch (e) { showErr(e); if (e.code === 'TICKET_EXPIRED') renderInfo(); }
+  };
+  $$('[data-start]').forEach((b) => b.onclick = () => showInstructions(b.dataset.start));
+}
+function showInstructions(type) {
+  const st = S.config.settings || {};
+  const mins = Number(st.EXAM_TIME_MINUTES || 0);
+  openModal({ title: type === 'PRE' ? 'คำชี้แจง: แบบทดสอบก่อนเรียน' : 'คำชี้แจง: แบบทดสอบหลังเรียน', noFocus: true,
+    body: '<ul class="summary-list" style="font-size:1.02rem"><li>ข้อสอบปรนัย 4 ตัวเลือก (ก ข ค ง) จำนวน 20 ข้อ ข้อละ 1 คะแนน</li><li>เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว</li>' +
+      (mins ? '<li>ใช้เวลา <b>' + mins + ' นาที</b> เมื่อหมดเวลา ระบบจะส่งคำตอบให้อัตโนมัติ</li>' : '<li>ไม่จำกัดเวลา</li>') +
+      '<li>ย้อนกลับไปแก้ไขคำตอบได้ก่อนกดส่ง และต้องตอบให้ครบทุกข้อ</li><li>ทำได้ 1 ครั้ง เมื่อส่งแล้วไม่สามารถแก้ไขได้</li><li>ระบบไม่แสดงเฉลยระหว่างทำแบบทดสอบ</li></ul>',
+    actions: [{ label: 'ยกเลิก' }, { label: 'เริ่มทำแบบทดสอบ', cls: 'primary', icon: 'play', onClick: () => { startExamNow(type); } }] });
+}
+async function startExamNow(type) {
+  try {
+    const ex = await withLoading(api('startExam', { ticket: S.exam.ticket, testType: type }), 'กำลังเตรียมแบบทดสอบ…');
+    const skew = new Date(ex.serverNow).getTime() - Date.now();
+    S.exam = Object.assign(S.exam, { phase: 'taking', exam: ex, answers: {}, idx: 0, skew: skew, type: type });
+    S.exam.exam.deadline = ex.deadline ? new Date(new Date(ex.deadline).getTime() - skew).toISOString() : '';
+    saveDraft();
+    renderTaking();
+  } catch (e) {
+    showErr(e);
+    if (e.code === 'TICKET_EXPIRED') renderInfo();
+    else if (e.code === 'ALREADY_DONE' || e.code === 'TEST_CLOSED') { try { const r = await api('getMyTestStatus', { ticket: S.exam.ticket }); S.exam.idResult.tests = r.tests; renderConfirm(); } catch (x) { } }
+  }
+}
+function saveDraft() {
+  if (!S.exam || !S.exam.exam) return;
+  try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ exam: S.exam.exam, answers: S.exam.answers, idx: S.exam.idx, ticket: S.exam.ticket, idResult: S.exam.idResult, type: S.exam.type, sessionId: S.exam.sessionId })); } catch (e) { }
+}
+function loadDraft() { try { const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); return d && d.exam && d.exam.examToken ? d : null; } catch (e) { return null; } }
+function clearDraft() { sessionStorage.removeItem(DRAFT_KEY); }
+function answeredCount() { return S.exam.exam.questions.filter((q) => S.exam.answers[q.qid] !== undefined).length; }
+function examTopHtml() {
+  const ex = S.exam.exam, n = answeredCount(), tot = ex.questions.length;
+  return '<div class="exam-top"><div class="exam-meta"><b style="color:var(--dark)">' + esc(ex.label) + (ex.attemptNo > 1 ? ' (ครั้งที่ ' + ex.attemptNo + ')' : '') + '</b><span>' + ic('user', 16) + ' ' + esc(ex.participantName) + '</span>' +
+    (ex.deadline ? '<span class="timer" id="timer">' + ic('clock', 18) + '<span id="timerTxt">--:--</span></span>' : '') + '</div>' +
+    '<div class="progress" aria-label="ความคืบหน้า"><div style="width:' + (n / tot * 100) + '%"></div></div><div class="sub" style="margin:4px 0 0">ตอบแล้ว <b id="ansCount">' + n + '</b> จาก ' + tot + ' ข้อ</div></div>';
+}
+function renderTaking() {
+  S.exam.phase = 'taking';
+  const ex = S.exam.exam;
+  const i = Math.min(Math.max(0, S.exam.idx || 0), ex.questions.length - 1);
+  S.exam.idx = i;
+  const q = ex.questions[i];
+  const sel = S.exam.answers[q.qid];
+  setView('<div class="narrow">' + examSteps('taking') + examTopHtml() +
+    '<div class="card q-card"><span class="q-cat">' + esc(q.category) + '</span><div class="q-no">ข้อที่ ' + (i + 1) + ' / ' + ex.questions.length + '</div><div class="q-text">' + esc(q.text) + '</div>' +
+    q.options.map((o, k) => '<button class="opt' + (sel === k ? ' sel' : '') + '" data-k="' + k + '" aria-pressed="' + (sel === k) + '"><span class="let">' + LETTERS[k] + '</span><span>' + esc(o) + '</span></button>').join('') +
+    '<div class="q-nav"><button class="btn lg" id="qPrev"' + (i === 0 ? ' disabled' : '') + '>' + ic('left') + 'ข้อก่อนหน้า</button>' +
+    (i < ex.questions.length - 1 ? '<button class="btn primary lg" id="qNext">ข้อถัดไป' + ic('right') + '</button>' : '<button class="btn warn lg" id="qReview">' + ic('list') + 'ตรวจทานก่อนส่ง</button>') + '</div>' +
+    '<div class="q-grid" aria-label="เลือกข้อ">' + ex.questions.map((x, j) => '<button class="' + (S.exam.answers[x.qid] !== undefined ? 'ans' : '') + (j === i ? ' cur' : '') + '" data-j="' + j + '" aria-label="ข้อ ' + (j + 1) + '">' + (j + 1) + '</button>').join('') + '</div>' +
+    '<div class="legend-mini"><span><i style="background:var(--fresh);border-color:var(--fresh)"></i>ตอบแล้ว</span><span><i></i>ยังไม่ตอบ</span><span><i style="outline:3px solid var(--orange)"></i>ข้อปัจจุบัน</span></div>' +
+    '<div style="margin-top:12px"><button class="btn block" id="qReview2">' + ic('list') + 'ดูภาพรวมคำตอบ / ส่งคำตอบ</button></div></div></div>');
+  $$('.opt').forEach((b) => b.onclick = () => {
+    S.exam.answers[q.qid] = Number(b.dataset.k);
+    saveDraft();
+    $$('.opt').forEach((x) => { x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', x === b); });
+    $$('.q-grid button')[i].classList.add('ans');
+    const n = answeredCount(); $('#ansCount').textContent = n; $('.progress>div').style.width = (n / ex.questions.length * 100) + '%';
+    if (i < ex.questions.length - 1) setTimeout(() => { if (S.exam && S.exam.phase === 'taking' && S.exam.idx === i) { S.exam.idx = i + 1; saveDraft(); renderTaking(); } }, 380);
+  });
+  $('#qPrev').onclick = () => { S.exam.idx = i - 1; saveDraft(); renderTaking(); };
+  const nx = $('#qNext'); if (nx) nx.onclick = () => { S.exam.idx = i + 1; saveDraft(); renderTaking(); };
+  const rv = $('#qReview'); if (rv) rv.onclick = renderReview;
+  $('#qReview2').onclick = renderReview;
+  $$('.q-grid button').forEach((b) => b.onclick = () => { S.exam.idx = Number(b.dataset.j); saveDraft(); renderTaking(); });
+  startTimer();
+}
+function renderReview() {
+  S.exam.phase = 'taking';
+  const ex = S.exam.exam;
+  const missing = ex.questions.map((q, j) => S.exam.answers[q.qid] === undefined ? j + 1 : 0).filter(Boolean);
+  setView('<div class="narrow">' + examSteps('review') + examTopHtml() + pageHead('ตรวจทานคำตอบก่อนส่ง', 'แตะที่ข้อเพื่อกลับไปแก้ไข') +
+    (missing.length ? hint('ยังไม่ได้ตอบ ' + missing.length + ' ข้อ: ข้อ ' + missing.join(', ') + ' – กรุณาตอบให้ครบทุกข้อก่อนส่ง', 'warn') : hint('ตอบครบทุกข้อแล้ว ตรวจทานแล้วกด "ยืนยันส่งคำตอบ"')) +
+    '<div class="card" style="padding:4px 0">' + ex.questions.map((q, j) => {
+      const a = S.exam.answers[q.qid];
+      return '<div class="review-item' + (a === undefined ? ' miss' : '') + '" data-j="' + j + '" style="cursor:pointer"><div class="n">' + (j + 1) + '</div><div class="t"><div style="font-size:.92rem;color:var(--ink-2)">' + esc(q.text) + '</div><div class="a">' + (a === undefined ? '<span class="badge b-fail">ยังไม่ตอบ</span>' : LETTERS[a] + '. ' + esc(q.options[a])) + '</div></div>' + ic('edit', 18) + '</div>';
+    }).join('') + '</div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn lg" id="rvBack">' + ic('left') + 'กลับไปทำต่อ</button><button class="btn primary lg" style="flex:1" id="rvSubmit"' + (missing.length ? ' disabled' : '') + '>' + ic('check') + 'ยืนยันส่งคำตอบ</button></div></div>');
+  $$('.review-item').forEach((r) => r.onclick = () => { S.exam.idx = Number(r.dataset.j); saveDraft(); renderTaking(); });
+  $('#rvBack').onclick = () => renderTaking();
+  $('#rvSubmit').onclick = async () => {
+    const ok = await confirmBox('ยืนยันส่งคำตอบ? เมื่อส่งแล้วจะไม่สามารถแก้ไขคำตอบได้', { ok: 'ส่งคำตอบ', title: 'ยืนยันการส่งแบบทดสอบ' });
+    if (ok) submitExam(false);
+  };
+  startTimer();
+}
+function startTimer() {
+  clearInterval(S.timerInt);
+  const ex = S.exam && S.exam.exam;
+  if (!ex || !ex.deadline) return;
+  const tick = () => {
+    const el = $('#timerTxt');
+    if (!S.exam || S.exam.phase !== 'taking') { clearInterval(S.timerInt); return; }
+    const left = Math.max(0, Math.floor((new Date(ex.deadline).getTime() - Date.now()) / 1000));
+    if (el) {
+      el.textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+      const t = $('#timer'); t.classList.toggle('low', left <= 300 && left > 60); t.classList.toggle('crit', left <= 60);
+    }
+    if (left === 300 && !S.exam.warned5) { S.exam.warned5 = true; toast('เหลือเวลา 5 นาที', 'warn'); }
+    if (left <= 0) { clearInterval(S.timerInt); toast('หมดเวลา ระบบกำลังส่งคำตอบให้อัตโนมัติ', 'warn'); submitExam(true); }
+  };
+  tick();
+  S.timerInt = setInterval(tick, 1000);
+}
+async function submitExam(timedOut) {
+  if (S.submitting) return;
+  S.submitting = true;
+  clearInterval(S.timerInt);
+  const payload = { examToken: S.exam.exam.examToken, answers: S.exam.answers, timedOut: !!timedOut };
+  let lastErr = null;
+  loading(true, 'กำลังส่งคำตอบและบันทึกผล…');
+  try {
+    for (let a = 0; a < APP_CONFIG.SUBMIT_RETRY; a++) {
+      try {
+        const r = await api('submitTest', payload);
+        clearDraft();
+        S.exam.phase = 'result'; S.exam.result = r;
+        renderResult();
+        return;
+      } catch (e) {
+        lastErr = e;
+        if (['BUSY', 'NETWORK', 'TIMEOUT'].indexOf(e.code) < 0) break;
+        $('#loadingText').textContent = 'ระบบกำลังบันทึก กรุณารอสักครู่… (ครั้งที่ ' + (a + 2) + ')';
+        await sleep(2000 + a * 1500);
+      }
+    }
+  } finally { loading(false); S.submitting = false; }
+  if (lastErr && lastErr.code === 'INCOMPLETE') { toast(lastErr.message, 'warn'); renderReview(); return; }
+  if (lastErr && (lastErr.code === 'EXAM_EXPIRED' || lastErr.code === 'INVALID_TOKEN' || lastErr.code === 'TOKEN_REVOKED' || lastErr.code === 'SESSION_CLOSED')) {
+    clearDraft();
+    S.exam.phase = 'confirm';
+    setView('<div class="narrow">' + examSteps('result') + '<div class="card">' + hint(esc(lastErr.message), 'err') + '<div class="row"><button class="btn lg primary" id="erHome">กลับหน้าแรก</button></div></div></div>');
+    $('#erHome').onclick = () => { S.exam = null; go('dashboard'); };
+    return;
+  }
+  openModal({ title: 'ยังส่งคำตอบไม่สำเร็จ', size: 'sm', sticky: true, body: hint(esc(lastErr ? lastErr.message : 'ไม่ทราบสาเหตุ'), 'err') + '<p>คำตอบของท่านยังเก็บอยู่ในเครื่องนี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง"</p>',
+    actions: [{ label: 'ส่งอีกครั้ง', cls: 'primary', icon: 'refresh', onClick: () => { submitExam(timedOut); } }] });
+  if (!timedOut) startTimer();
+}
+function renderResult() {
+  const r = S.exam.result;
+  let h = '<div class="narrow">' + examSteps('result') + '<div class="card result">' + ic('check', 44) + '<h2 style="margin-top:6px">บันทึกผลเรียบร้อยแล้ว</h2><div class="sub">' + esc(r.label) + (r.attemptNo > 1 ? ' (ครั้งที่ ' + r.attemptNo + ')' : '') + ' · ส่งเมื่อ ' + esc(r.submittedAtTh) + '</div>' +
+    '<div style="font-size:1.15rem;font-weight:700;color:var(--dark);margin-top:6px">' + esc(r.participantName) + '</div>';
+  if (r.showScore) {
+    h += '<div class="score-ring" style="--p:' + (r.max ? r.score / r.max * 100 : 0) + '"><div><b>' + r.score + '</b><span>จาก ' + r.max + ' คะแนน</span></div></div>' +
+      '<div><span class="pill-big b-ok">ร้อยละ ' + fmtN(r.percent, 0) + '</span><span class="pill-big b-info">ระดับ: ' + esc(r.level) + '</span></div>' +
+      '<div><span class="pill-big ' + (r.passed ? 'b-pass' : 'b-warn') + '">' + (r.passed ? '✓ ' : '') + esc(r.passLabel) + ' (เกณฑ์ร้อยละ ' + r.passPercent + ')</span></div>' +
+      (r.type === 'PRE' || r.testType === 'PRE' ? '<p class="sub" style="margin-top:10px">แบบทดสอบก่อนเรียนใช้วัดความรู้พื้นฐาน ไม่มีผลต่อการผ่านการอบรม</p>' : '');
+  } else h += '<p>ระบบบันทึกคะแนนของท่านแล้ว เจ้าหน้าที่จะแจ้งผลภายหลัง</p>';
+  if (r.timedOut) h += hint('ส่งอัตโนมัติเมื่อหมดเวลา ข้อที่ยังไม่ได้ตอบนับเป็นข้อที่ตอบไม่ถูก', 'warn');
+  if (r.duplicate) h += hint('แบบทดสอบนี้ถูกบันทึกไว้ก่อนแล้ว ระบบแสดงผลเดิม (ไม่บันทึกซ้ำ)');
+  h += '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn lg" id="rsOther">' + ic('list') + 'กลับไปหน้าแบบทดสอบของฉัน</button><button class="btn primary lg" id="rsNext">' + ic('users') + 'ผู้เข้าอบรมคนถัดไป</button></div>' +
+    '<p class="sub" style="margin-top:12px">เพื่อความเป็นส่วนตัว เมื่อใช้เครื่องร่วมกัน กรุณากด "ผู้เข้าอบรมคนถัดไป"</p></div></div>';
+  setView(h);
+  $('#rsNext').onclick = () => { const sid = S.exam.sessionId, sess = S.exam.session; S.exam = { phase: 'info', sessionId: sid, session: sess, prefer: '' }; renderInfo({}); };
+  $('#rsOther').onclick = async () => {
+    try { const s = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult = Object.assign(S.exam.idResult || {}, { status: 'FOUND', message: 'ข้อมูลของท่าน', participant: s.participant, tests: s.tests }); renderConfirm(); }
+    catch (e) { showErr(e); S.exam = null; go('exam', {}); }
+  };
+}
+
+/* ---------- 3. เปลี่ยนรหัสผ่าน ---------- */
+RENDER.password = async function () {
+  const forced = S.user && S.user.mustChange;
+  setView('<div class="narrow" style="max-width:520px">' + pageHead('เปลี่ยนรหัสผ่าน', forced ? 'ต้องเปลี่ยนรหัสผ่านก่อนเริ่มใช้งาน' : '') +
+    (forced ? hint('บัญชีนี้ใช้รหัสผ่านเริ่มต้นหรือรหัสผ่านชั่วคราว <b>กรุณาตั้งรหัสผ่านใหม่</b> (อย่างน้อย 8 ตัว มีทั้งตัวอักษรและตัวเลข)', 'warn') : '') +
+    '<form class="card" id="pwForm"><div class="field"><label>รหัสผ่านเดิม</label><input type="password" name="oldPassword" autocomplete="current-password"></div>' +
+    '<div class="field"><label>รหัสผ่านใหม่</label><input type="password" name="newPassword" autocomplete="new-password"><div class="help">อย่างน้อย 8 ตัวอักษร มีทั้งตัวอักษรและตัวเลข</div></div>' +
+    '<div class="field"><label>ยืนยันรหัสผ่านใหม่</label><input type="password" name="confirm" autocomplete="new-password"><div class="ferr">รหัสผ่านไม่ตรงกัน</div></div>' +
+    '<label class="check" style="margin-bottom:12px"><input type="checkbox" id="pwShow"><span>แสดงรหัสผ่าน</span></label><div id="pwErr"></div>' +
+    '<button class="btn primary lg block" type="submit">' + ic('key') + 'บันทึกรหัสผ่านใหม่</button></form></div>');
+  $('#pwShow').onchange = (e) => $$('#pwForm input[type=password],#pwForm input[data-pw]').forEach((i) => { i.type = e.target.checked ? 'text' : 'password'; i.dataset.pw = 1; });
+  $('#pwForm').onsubmit = async (ev) => {
+    ev.preventDefault();
+    const f = formData($('#pwForm'));
+    if (f.newPassword !== f.confirm) { markFields($('#pwForm'), { extra: { fields: { confirm: 'รหัสผ่านไม่ตรงกัน' } } }); return; }
+    try {
+      const d = await withLoading(sapi('changePassword', { oldPassword: f.oldPassword, newPassword: f.newPassword }), 'กำลังบันทึก…');
+      S.user = d.user; toast('เปลี่ยนรหัสผ่านเรียบร้อย');
+      refreshPending();
+      go('participants');
+    } catch (e) { $('#pwErr').innerHTML = hint(esc(e.message), 'err'); }
+  };
+};
+
+/* ---------- 4. ทะเบียนผู้เข้าอบรม ---------- */
+function villageSelect(name, villages, sel, allowAll) {
+  return '<select name="' + name + '" id="' + name + '">' + (allowAll ? '<option value="">— ทุกหมู่บ้าน —</option>' : '<option value="">— เลือกหมู่บ้าน —</option>') +
+    villages.filter((v) => v.status === 'ACTIVE' || v.id === sel).map((v) => '<option value="' + esc(v.id) + '"' + (v.id === sel ? ' selected' : '') + '>' + esc(v.name) + (String(v.name).indexOf('หมู่') >= 0 ? '' : ' (หมู่ ' + esc(v.moo) + ')') + '</option>').join('') + '</select>';
+}
+RENDER.participants = async function (params) {
+  const isAdmin = S.user.role === 'ADMIN';
+  const ss = await withLoading(loadSessions(true));
+  const sid = params.sessionId !== undefined ? params.sessionId : (S.regSession !== undefined ? S.regSession : defaultSessionId(ss.sessions));
+  S.regSession = sid;
+  setView(pageHead('ทะเบียนผู้เข้าอบรม', 'ค้นหา ดูรายละเอียด และจัดการรายชื่อผู้เข้าอบรม', (isAdmin ? '<button class="btn primary" id="pAdd">' + ic('plus', 18) + 'เพิ่มผู้เข้าอบรม</button>' : '') +
+    '<button class="btn" id="pXls">' + ic('xls', 18) + 'Excel</button><button class="btn" id="pPrint">' + ic('print', 18) + 'พิมพ์</button>') +
+    '<div class="print-only"><h2>ทะเบียนผู้เข้าอบรม</h2><div id="pPrintSub"></div></div>' +
+    '<div class="card"><div class="filters"><div class="field"><label>รอบอบรม</label><select id="pSess">' + sessionOptions(ss.sessions, sid, true) + '</select></div>' +
+    '<div class="field grow"><label>ค้นหา (ชื่อ / นามสกุล / รหัส)</label><input type="search" id="pQ" placeholder="พิมพ์เพื่อค้นหา…"></div>' +
+    '<div class="field"><label>หมู่บ้าน</label><select id="pVil"><option value="">— ทุกหมู่บ้าน —</option></select></div>' +
+    '<div class="field" style="max-width:140px"><label>หมู่ที่</label><input type="number" id="pMoo" min="1" max="99" placeholder="ทั้งหมด"></div>' +
+    '<label class="check" style="margin-bottom:10px"><input type="checkbox" id="pOnly"' + (sid ? ' checked' : '') + '><span>เฉพาะผู้อยู่ในรอบนี้</span></label></div>' +
+    (isAdmin ? '<div class="row no-print" style="margin-bottom:8px"><button class="btn sm" id="pEnroll" disabled>' + ic('cal', 16) + 'เพิ่มรายชื่อที่เลือกเข้ารอบอบรม</button><label class="check"><input type="checkbox" id="pDel"><span>แสดงรายการที่ถูกลบ</span></label></div>' : '') +
+    '<div id="pTable"><div class="skeleton"></div></div></div>');
+  const load = async () => {
+    const s = $('#pSess').value; S.regSession = s;
+    const d = await withLoading(sapi('getParticipants', { sessionId: s, onlyEnrolled: s && $('#pOnly').checked, includeDeleted: isAdmin && $('#pDel') && $('#pDel').checked }));
+    S.villages = d.villages;
+    const vsel = $('#pVil'), cur = vsel.value;
+    vsel.innerHTML = '<option value="">— ทุกหมู่บ้าน —</option>' + d.villages.map((v) => '<option value="' + esc(v.id) + '"' + (v.id === cur ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('');
+    const sel = new Set();
+    const cols = [];
+    if (isAdmin) cols.push({ key: '_sel', label: '', nosort: true, render: (r) => r.status === 'DELETED' ? '' : '<input type="checkbox" class="pchk" data-id="' + esc(r.id) + '" aria-label="เลือก">' });
+    cols.push({ key: 'code', label: 'รหัส', cls: 'nowrap' }, { key: 'name', label: 'ชื่อ–สกุล', render: (r) => esc(r.name) + (r.status === 'DELETED' ? ' <span class="badge b-fail">ลบแล้ว</span>' : '') },
+      { key: 'village', label: 'หมู่บ้าน' }, { key: 'moo', label: 'หมู่', type: 'num' }, { key: 'roleType', label: 'บทบาท' });
+    if (s) cols.push({ key: 'pre', label: 'Pre', type: 'num' }, { key: 'post', label: 'Post', type: 'num', render: (r) => r.post === null ? '' : r.post + (r.postPass ? ' <span class="badge b-pass">ผ่าน</span>' : ' <span class="badge b-fail">ไม่ผ่าน</span>') },
+      { key: 'practical', label: 'ปฏิบัติ', type: 'num' }, { key: 'attendance', label: 'การเข้าร่วม', render: (r) => r.enrolled ? esc(d.attendance[r.attendance] || r.attendance) : '<span class="badge b-mute">ไม่อยู่ในรอบ</span>' });
+    else cols.push({ key: 'registeredAt', label: 'ลงทะเบียน', type: 'date' });
+    cols.push({ key: '_act', label: '', nosort: true, cls: 'nowrap no-print', render: (r) => '<button class="btn sm" data-view="' + esc(r.id) + '">' + ic('eye', 16) + 'ดู</button>' + (isAdmin && r.status !== 'DELETED' ? ' <button class="btn sm" data-edit="' + esc(r.id) + '">' + ic('edit', 16) + '</button>' : '') });
+    const q = () => $('#pQ').value.trim().toLowerCase(), vil = () => $('#pVil').value, moo = () => $('#pMoo').value;
+    const t = dataTable($('#pTable'), {
+      columns: cols, rows: d.participants, empty: 'ไม่พบรายชื่อ',
+      filter: (r) => (!q() || (r.name + ' ' + r.code + ' ' + r.firstName + ' ' + r.lastName).toLowerCase().indexOf(q()) >= 0) && (!vil() || r.villageId === vil()) && (!moo() || String(r.moo) === moo()),
+      after: (c) => {
+        $$('[data-view]', c).forEach((b) => b.onclick = () => showParticipant(b.dataset.view, load));
+        $$('[data-edit]', c).forEach((b) => b.onclick = () => editParticipant(d.participants.find((x) => x.id === b.dataset.edit), load));
+        $$('.pchk', c).forEach((x) => { x.checked = sel.has(x.dataset.id); x.onchange = () => { if (x.checked) sel.add(x.dataset.id); else sel.delete(x.dataset.id); const e = $('#pEnroll'); if (e) e.disabled = !sel.size || !$('#pSess').value; }; });
+      }
+    });
+    $('#pQ').oninput = t.render; $('#pVil').onchange = t.render; $('#pMoo').oninput = t.render;
+    const en = $('#pEnroll');
+    if (en) en.onclick = async () => {
+      if (!$('#pSess').value) { toast('กรุณาเลือกรอบอบรมก่อน', 'warn'); return; }
+      try { const r = await withLoading(sapi('enrollParticipants', { sessionId: $('#pSess').value, participantIds: Array.from(sel) })); toast('เพิ่มเข้ารอบ ' + r.added + ' คน (มีอยู่แล้ว ' + r.existed + ')'); load(); } catch (e) { showErr(e); }
+    };
+    $('#pPrintSub').textContent = s ? ($('#pSess').selectedOptions[0] || {}).textContent : 'ทุกรอบอบรม';
+    S.regTable = { rows: () => t.state.visible || d.participants, cols: cols.filter((c) => c.key[0] !== '_') };
+  };
+  $('#pSess').onchange = () => { $('#pOnly').checked = !!$('#pSess').value; load(); };
+  $('#pOnly').onchange = load;
+  if ($('#pDel')) $('#pDel').onchange = load;
+  if ($('#pAdd')) $('#pAdd').onclick = () => editParticipant(null, load);
+  $('#pPrint').onclick = () => { sapi('writeAuditLog', { action: 'PRINT', entity: 'Participants', detail: 'พิมพ์ทะเบียน' }).catch(() => { }); window.print(); };
+  $('#pXls').onclick = () => {
+    const s = $('#pSess').value;
+    if (s) { exportReport('PARTICIPANTS', s, 'XLSX'); return; }
+    toast('กรุณาเลือกรอบอบรมเพื่อส่งออกทะเบียน (หรือใช้เมนู นำเข้า/ส่งออกข้อมูล)', 'warn');
+  };
+  try { await load(); } catch (e) { showErr(e); }
+};
+function editParticipant(p, reload) {
+  const isNew = !p;
+  p = p || {};
+  const vils = S.villages || S.config.villages;
+  const body = '<form id="epForm"><div class="row"><div class="field" style="flex:0 1 140px"><label>คำนำหน้า</label><select name="prefix"><option value="">ไม่ระบุ</option>' + ['นาย', 'นาง', 'นางสาว'].map((x) => '<option' + (p.prefix === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>ชื่อ <span class="req">*</span></label><input type="text" name="firstName" maxlength="60" value="' + esc(p.firstName || '') + '"><div class="ferr"></div></div>' +
+    '<div class="field"><label>นามสกุล <span class="req">*</span></label><input type="text" name="lastName" maxlength="60" value="' + esc(p.lastName || '') + '"><div class="ferr"></div></div></div>' +
+    '<div class="row"><div class="field"><label>หมู่บ้าน / หมู่ที่ <span class="req">*</span></label>' + villageSelect('villageId', vils, p.villageId, false) + '<div class="ferr"></div></div>' +
+    '<div class="field"><label>บทบาท</label><select name="roleType">' + ['อสม.', 'เจ้าหน้าที่', 'อื่น ๆ'].map((x) => '<option' + ((p.roleType || 'อสม.') === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div></div>' +
+    '<div class="row"><div class="field"><label>หน่วยงาน</label><input type="text" name="organization" maxlength="150" value="' + esc(p.organization || '') + '"></div>' +
+    '<div class="field"><label>เบอร์โทรศัพท์ (ไม่บังคับ)</label><input type="tel" name="phone" maxlength="12" value="' + esc(p.phone || '') + '" placeholder="0812345678"><div class="ferr"></div></div></div>' +
+    '<div class="field"><label>หมายเหตุ</label><input type="text" name="note" maxlength="300" value="' + esc(p.note || '') + '"></div>' +
+    (isNew && S.regSession ? '<label class="check"><input type="checkbox" name="enroll" checked><span>เพิ่มเข้ารอบอบรมที่เลือกอยู่ด้วย</span></label>' : '') +
+    (isNew ? '' : '<p class="sub">รหัสผู้เข้าอบรม: <b>' + esc(p.code) + '</b> (ระบบสร้างอัตโนมัติ แก้ไขไม่ได้)</p>') + '<div id="epDup"></div></form>';
+  const save = async (b, allowDup) => {
+    const f = formData($('#epForm', b));
+    const payload = Object.assign({}, f, { allowDuplicate: !!allowDup });
+    if (isNew && f.enroll) payload.sessionId = S.regSession;
+    if (!isNew) payload.id = p.id;
+    try {
+      const r = await withLoading(sapi(isNew ? 'saveParticipant' : 'updateParticipant', payload), 'กำลังบันทึก…');
+      toast(isNew ? 'เพิ่มผู้เข้าอบรมแล้ว รหัส ' + r.code : 'บันทึกการแก้ไขเรียบร้อย');
+      b.remove(); reload && reload();
+    } catch (e) {
+      if (e.code === 'DUPLICATE') {
+        const d = (e.extra && e.extra.duplicates) || [];
+        $('#epDup', b).innerHTML = hint('<b>พบรายชื่อที่ตรงกันในทะเบียน:</b><br>' + d.map((x) => esc(x.code + ' ' + x.name + ' – ' + x.village)).join('<br>') + '<br>หากเป็นคนละคนจริง (ชื่อซ้ำ) กด "ยืนยันบันทึกแม้ชื่อซ้ำ" – ระบบจะให้เจ้าหน้าที่ตรวจสอบเมื่อบุคคลนี้ทำแบบทดสอบ', 'warn') +
+          '<button type="button" class="btn warn sm" id="epForce">ยืนยันบันทึกแม้ชื่อซ้ำ</button>';
+        $('#epForce', b).onclick = () => save(b, true);
+      } else if (!markFields($('#epForm', b), e)) showErr(e); else toast(e.message, 'warn');
+    }
+  };
+  openModal({ title: isNew ? 'เพิ่มผู้เข้าอบรม' : 'แก้ไขข้อมูลผู้เข้าอบรม', body: body,
+    actions: [{ label: 'ยกเลิก' }].concat(isNew ? [] : [{ label: 'ลบ', cls: 'danger', icon: 'trash', onClick: async (b) => { await removeParticipant(p, () => { b.remove(); reload && reload(); }); return false; } }])
+      .concat([{ label: 'บันทึก', cls: 'primary', icon: 'check', onClick: (b) => { save(b, false); return false; } }]) });
+}
+async function removeParticipant(p, done) {
+  const reason = await promptBox('ลบผู้เข้าอบรม: ' + p.name, 'เหตุผลการลบ (ข้อมูลผลสอบเดิมยังเก็บไว้เพื่อตรวจสอบย้อนหลัง)', { ok: 'ยืนยันลบ', danger: true });
+  if (!reason) return;
+  try { await withLoading(sapi('deleteParticipant', { id: p.id, reason: reason })); toast('ลบรายชื่อแล้ว (กู้คืนได้)'); done && done(); } catch (e) { showErr(e); }
+}
+async function showParticipant(id, reload) {
+  let d;
+  try { d = await withLoading(sapi('getParticipantDetail', { id: id })); } catch (e) { showErr(e); return; }
+  const p = d.participant, isAdmin = S.user.role === 'ADMIN';
+  const srcTh = { ONLINE: 'ออนไลน์', PAPER: 'กระดาษ', IMPORT: 'นำเข้า' };
+  const tests = d.tests.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>รอบอบรม</th><th>ประเภท</th><th class="num">ครั้งที่</th><th class="num">คะแนน</th><th>ระดับ</th><th>ผล</th><th>ช่องทาง</th><th>วันเวลา</th><th></th></tr></thead><tbody>' +
+    d.tests.map((t) => '<tr' + (t.status === 'VOIDED' ? ' style="opacity:.55"' : '') + '><td>' + esc(t.session) + '</td><td>' + (t.type === 'PRE' ? 'Pre-test' : 'Post-test') + '</td><td class="num">' + t.attempt + '</td><td class="num">' + t.score + '/' + t.max + '</td><td>' + esc(t.level) + '</td><td>' +
+      (t.status === 'VOIDED' ? '<span class="badge b-mute" title="' + esc(t.voidReason) + '">ยกเลิกแล้ว</span>' : (t.pass === 'PASS' ? '<span class="badge b-pass">ผ่าน</span>' : '<span class="badge b-fail">ไม่ผ่าน</span>')) + (t.timedOut ? ' <span class="badge b-warn">หมดเวลา</span>' : '') + '</td><td>' + esc(srcTh[t.source] || t.source) + '</td><td class="nowrap">' + fmtDate(t.submittedAt) + '</td><td class="nowrap">' +
+      (t.source !== 'IMPORT' ? '<button class="btn sm" data-ans="' + esc(t.id) + '">คำตอบ</button> ' : '') + (isAdmin && t.status === 'ACTIVE' ? '<button class="btn sm danger" data-void="' + esc(t.id) + '">ยกเลิกผล</button>' : '') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">ยังไม่มีผลการทดสอบ</div>';
+  const prac = d.practical.length ? d.practical.map((r) => '<div class="card" style="padding:12px;margin-bottom:8px;box-shadow:none"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b>' + esc(r.session) + '</b><span>ครั้งที่ ' + r.attempt + '</span><span class="badge ' + (r.pass === 'PASS' ? 'b-pass' : 'b-fail') + '">' + r.score + '/' + r.max + ' ' + (r.pass === 'PASS' ? 'ผ่าน' : 'ต้องพัฒนาเพิ่มเติม') + '</span>' + (r.status !== 'ACTIVE' ? '<span class="badge b-mute">' + (r.status === 'SUPERSEDED' ? 'ถูกแทนที่ด้วยการประเมินใหม่' : 'ยกเลิก') + '</span>' : '') +
+    '<span class="sub" style="margin:0">ผู้ประเมิน ' + esc(r.assessor) + ' · ' + fmtDate(r.assessedAt) + '</span></div>' + (r.items.length ? '<div style="font-size:.86rem;margin-top:6px">' + r.items.map((i) => (i.score ? '✅' : '⬜') + ' ' + i.no + '. ' + esc(i.text)).join('<br>') + '</div>' : '') + (r.note ? '<div class="sub" style="margin:6px 0 0">หมายเหตุ: ' + esc(r.note) + '</div>' : '') + '</div>').join('') : '<div class="empty">ยังไม่มีผลประเมินภาคปฏิบัติ</div>';
+  const body = '<dl class="kv"><dt>รหัสผู้เข้าอบรม</dt><dd>' + esc(p.code) + '</dd><dt>ชื่อ–สกุล</dt><dd>' + esc(p.name) + (p.status === 'DELETED' ? ' <span class="badge b-fail">ลบแล้ว</span>' : '') + '</dd><dt>หมู่บ้าน / หมู่ที่</dt><dd>' + esc(p.village) + ' / ' + esc(p.moo) + '</dd><dt>หน่วยงาน</dt><dd>' + esc(p.organization || '-') + '</dd><dt>บทบาท</dt><dd>' + esc(p.roleType) + '</dd><dt>โทรศัพท์</dt><dd>' + esc(p.phone || '-') + '</dd><dt>ลงทะเบียน</dt><dd>' + fmtDate(p.registeredAt) + ' (' + esc({ SELF: 'ลงทะเบียนเอง', ADMIN: 'เจ้าหน้าที่เพิ่ม', IMPORT: 'นำเข้าไฟล์' }[p.source] || p.source) + ')</dd>' +
+    '<dt>รอบอบรม</dt><dd>' + (d.enrollments.length ? d.enrollments.map((e) => esc(e.session) + ' – ' + esc(e.attendanceLabel)).join('<br>') : '-') + '</dd></dl>' +
+    '<h4 style="margin:18px 0 8px">ประวัติการทำแบบทดสอบ</h4>' + tests +
+    '<h4 style="margin:18px 0 8px">ผลประเมินภาคปฏิบัติ</h4>' + prac +
+    (d.requests.length ? '<h4 style="margin:18px 0 8px">คำขอสอบใหม่</h4>' + d.requests.map((r) => '<div class="sub" style="margin:2px 0">' + esc(r.typeLabel) + ' – ' + esc(r.statusLabel) + ' – ' + esc(r.reason) + ' (' + fmtDate(r.requestedAt) + ')</div>').join('') : '');
+  const acts = [{ label: 'ปิด' }];
+  if (p.status !== 'DELETED') {
+    acts.unshift({ label: 'ขอสอบใหม่', icon: 'retry', onClick: () => { reattemptDialog(p, d, reload); } });
+    acts.unshift({ label: 'บันทึกผลสอบจากกระดาษ', icon: 'edit', onClick: () => { paperDialog(p, reload); } });
+    acts.unshift({ label: 'ประเมินภาคปฏิบัติ', icon: 'hand', onClick: () => { go('practical', { participantId: p.id, sessionId: (d.enrollments[0] || {}).sessionId }); } });
+  } else if (isAdmin) acts.unshift({ label: 'กู้คืนรายชื่อ', icon: 'refresh', onClick: async () => { try { await withLoading(sapi('restoreParticipant', { id: p.id })); toast('กู้คืนแล้ว'); reload && reload(); } catch (e) { showErr(e); return false; } } });
+  const m = openModal({ title: 'ข้อมูลรายบุคคล: ' + p.name, size: 'lg', body: body, actions: acts, noFocus: true });
+  $$('[data-ans]', m.el).forEach((b) => b.onclick = () => showAnswers(b.dataset.ans));
+  $$('[data-void]', m.el).forEach((b) => b.onclick = async () => {
+    const reason = await promptBox('ยกเลิกผลสอบ', 'เหตุผลการยกเลิก (ผลเดิมยังเก็บไว้ และผู้เข้าอบรมจะสอบใหม่ได้)', { ok: 'ยกเลิกผลสอบ', danger: true });
+    if (!reason) return;
+    try { await withLoading(sapi('voidTestResult', { resultId: b.dataset.void, reason: reason })); toast('ยกเลิกผลสอบแล้ว'); m.close(); showParticipant(id, reload); reload && reload(); } catch (e) { showErr(e); }
+  });
+}
+async function showAnswers(rid) {
+  try {
+    const d = await withLoading(sapi('getTestAnswers', { resultId: rid }));
+    openModal({ title: 'คำตอบรายข้อ – ' + d.result.typeLabel + ' ครั้งที่ ' + d.result.attempt + ' (' + d.result.score + '/' + d.result.max + ')', size: 'lg', noFocus: true,
+      body: '<div class="table-wrap"><table class="tbl"><thead><tr><th class="num">ข้อ</th><th>คำถาม</th><th>ตอบ</th><th>เฉลย</th><th>ผล</th></tr></thead><tbody>' +
+        d.answers.map((a) => '<tr><td class="num">' + a.no + '</td><td>' + esc(a.text) + '</td><td>' + esc(a.selected || '-') + '</td><td>' + esc(a.correct) + '</td><td>' + (a.isCorrect ? '<span class="badge b-pass">ถูก</span>' : '<span class="badge b-fail">ผิด</span>') + '</td></tr>').join('') + '</tbody></table></div>' +
+        '<p class="sub">ตัวอักษรคำตอบอ้างอิงตามลำดับตัวเลือกในคลังข้อสอบ (กรณีสลับตัวเลือกบนหน้าจอ ระบบแปลงกลับแล้ว)</p>' });
+  } catch (e) { showErr(e); }
+}
+async function pickSessionId(title, preset) {
+  const ss = await loadSessions();
+  return new Promise((res) => {
+    openModal({ title: title, size: 'sm', onClose: () => res(null), body: '<div class="field"><label>รอบอบรม</label><select id="psSel">' + sessionOptions(ss.sessions.filter((s) => s.status === 'ACTIVE' || s.id === preset), preset || defaultSessionId(ss.sessions)) + '</select></div>',
+      actions: [{ label: 'ยกเลิก', onClick: (b, c) => { c(); res(null); return false; } }, { label: 'ถัดไป', cls: 'primary', onClick: (b) => { res($('#psSel', b).value); b.remove(); return false; } }] });
+  });
+}
+async function paperDialog(p, reload) {
+  const sid = await pickSessionId('บันทึกผลสอบจากกระดาษคำตอบ – เลือกรอบอบรม', S.regSession);
+  if (!sid) return;
+  const ss = await loadSessions();
+  const sess = ss.sessions.find((s) => s.id === sid);
+  const cells = Array.from({ length: 20 }, (_, i) => '<div class="ans-cell"><b>' + (i + 1) + '.</b><select data-q="' + (i + 1) + '"><option value="">-</option>' + LETTERS.map((l) => '<option>' + l + '</option>').join('') + '</select></div>').join('');
+  const m = openModal({ title: 'ผลสอบจากกระดาษ: ' + p.name, size: 'lg',
+    body: '<div class="row"><div class="field"><label>ประเภท</label><select id="ppType"><option value="PRE">Pre-test (ก่อนเรียน)</option><option value="POST">Post-test (หลังเรียน)</option></select></div><div class="field"><label>รอบอบรม</label><input type="text" readonly value="' + esc(sess ? sess.name : '') + '"></div></div>' +
+      hint('กรอกตัวเลือกที่ผู้เข้าอบรมกาในกระดาษคำตอบ ระบบจะตรวจกับเฉลยและคิดคะแนนเอง (ไม่ต้องกรอกคะแนน)') + '<div class="ans-grid">' + cells + '</div>' +
+      '<label class="check" style="margin-top:10px"><input type="checkbox" id="ppBlank"><span>อนุญาตข้อว่าง (ผู้สอบไม่ได้ตอบ = นับเป็นข้อผิด)</span></label><div class="field" style="margin-top:8px"><label>หมายเหตุ</label><input type="text" id="ppNote" maxlength="300"></div><div id="ppPrev"></div>',
+    actions: [{ label: 'ยกเลิก' }, { label: 'ตรวจคะแนน', icon: 'check', onClick: async (b) => {
+      try { const r = await sapi('calculateScore', { version: sess ? sess.questionVersion : '', answers: collect(b) }); $('#ppPrev', b).innerHTML = hint('คะแนนที่คำนวณได้: <b>' + r.score + '/' + r.max + '</b> ระดับ ' + esc(r.level) + ' · ตอบ ' + r.answered + ' ข้อ'); } catch (e) { showErr(e); }
+      return false; } },
+    { label: 'บันทึกผล', cls: 'primary', icon: 'check', onClick: async (b) => {
+      try {
+        const r = await withLoading(sapi('recordPaperTest', { sessionId: sid, participantId: p.id, testType: $('#ppType', b).value, answers: collect(b), allowBlank: $('#ppBlank', b).checked, note: $('#ppNote', b).value }), 'กำลังบันทึก…');
+        toast('บันทึกผลแล้ว: ' + r.score + '/' + r.max + ' (' + r.level + ')'); b.remove(); reload && reload();
+      } catch (e) { showErr(e); }
+      return false; } }] });
+  function collect(b) { const a = {}; $$('[data-q]', b).forEach((s) => { if (s.value) a[s.dataset.q] = s.value; }); return a; }
+  return m;
+}
+async function reattemptDialog(p, d, reload) {
+  const sid = await pickSessionId('ขอสอบใหม่ – เลือกรอบอบรม', (d.enrollments[0] || {}).sessionId || S.regSession);
+  if (!sid) return;
+  const isAdmin = S.user.role === 'ADMIN';
+  openModal({ title: 'ขออนุมัติสอบใหม่: ' + p.name,
+    body: hint('ใช้เมื่อมีเหตุจำเป็น เช่น อินเทอร์เน็ตหลุด เครื่องขัดข้อง ผลสอบครั้งเดิมจะยังเก็บไว้ และรายงานแยกครั้งที่สอบได้') +
+      '<div class="field"><label>ประเภทแบบทดสอบ</label><select id="raType"><option value="PRE">Pre-test (ก่อนเรียน)</option><option value="POST">Post-test (หลังเรียน)</option></select></div>' +
+      '<div class="field"><label>เหตุผล <span class="req">*</span></label><textarea id="raReason" maxlength="500"></textarea></div>' +
+      (isAdmin ? '<label class="check"><input type="checkbox" id="raNow" checked><span>อนุมัติทันที (ผู้ดูแลระบบ)</span></label>' : '<p class="sub">คำขอจะส่งให้ผู้ดูแลระบบอนุมัติ</p>'),
+    actions: [{ label: 'ยกเลิก' }, { label: 'ส่งคำขอ', cls: 'primary', onClick: async (b) => {
+      try {
+        const r = await withLoading(sapi('requestReattempt', { sessionId: sid, participantId: p.id, testType: $('#raType', b).value, reason: $('#raReason', b).value, approveNow: isAdmin && $('#raNow', b).checked }));
+        toast(r.status === 'APPROVED' ? 'อนุมัติแล้ว ผู้เข้าอบรมสามารถเข้าทำแบบทดสอบใหม่ได้' : 'ส่งคำขอแล้ว รอผู้ดูแลระบบอนุมัติ'); b.remove(); refreshPending(); reload && reload();
+      } catch (e) { showErr(e); }
+      return false; } }] });
+}
+
+/* ---------- 5. รอบอบรม ---------- */
+RENDER.sessions = async function () {
+  const isAdmin = S.user.role === 'ADMIN';
+  const d = await withLoading(loadSessions(true));
+  const url = S.config.webAppUrl || APP_CONFIG.GAS_WEB_APP_URL;
+  let h = pageHead('รอบอบรม / เปิด-ปิดแบบทดสอบ', 'แยกข้อมูลการอบรมแต่ละครั้ง และควบคุมการเปิดให้ทำ Pre-test / Post-test', isAdmin ? '<button class="btn primary" id="sAdd">' + ic('plus', 18) + 'สร้างรอบอบรม</button>' : '');
+  if (url) h += hint('ลิงก์สำหรับให้ อสม. เปิดทำแบบทดสอบ: <span class="code" id="sUrl">' + esc(url) + '</span> <button class="btn sm" id="sCopy">คัดลอก</button>');
+  if (!d.sessions.length) h += '<div class="card"><div class="empty">' + ic('cal', 32) + '<div>ยังไม่มีรอบอบรม' + (isAdmin ? ' กด "สร้างรอบอบรม" เพื่อเริ่มต้น' : '') + '</div></div></div>';
+  h += '<div class="grid g2">' + d.sessions.map((s) => '<div class="card"><div style="display:flex;gap:8px;align-items:flex-start"><div><h3>' + esc(s.name) + '</h3><div class="sub" style="margin:0">' + esc(fmtDay(s.date)) + (s.location ? ' · ' + esc(s.location) : '') + '</div></div>' +
+    '<span class="badge ' + (s.status === 'ACTIVE' ? 'b-pass' : 'b-mute') + '" style="margin-left:auto">' + (s.status === 'ACTIVE' ? 'เปิดใช้งาน' : 'ปิดรอบแล้ว') + '</span></div>' +
+    '<div class="row" style="margin:10px 0;font-size:.88rem;color:var(--ink-2)"><span>ผู้เข้าอบรม <b>' + s.counts.enrolled + '</b>' + (s.targetCount ? '/' + s.targetCount : '') + '</span><span>Pre <b>' + s.counts.pre + '</b></span><span>Post <b>' + s.counts.post + '</b></span><span>ปฏิบัติ <b>' + s.counts.practical + '</b></span><span>ข้อสอบ v' + esc(s.questionVersion) + '</span></div>' +
+    '<div class="row">' + [['pre', 'Pre-test', s.preEnabled, s.pre], ['post', 'Post-test', s.postEnabled, s.post]].map((x) => '<div style="flex:1 1 200px;padding:10px;border:1px solid var(--line-2);border-radius:12px"><label class="switch"><input type="checkbox" data-sw="' + x[0] + '" data-id="' + esc(s.id) + '"' + (x[2] ? ' checked' : '') + (isAdmin ? '' : ' disabled') + '><b>' + x[1] + '</b></label><div class="sub" style="margin:4px 0 0">' + (x[3].open ? '<span class="badge b-pass">กำลังเปิดรับ</span>' : esc(x[3].reason)) + '</div>' +
+      '<div class="sub" style="margin:2px 0 0;font-size:.78rem">' + (x[3].openAt ? 'เปิด ' + fmtDate(x[3].openAt) : '') + (x[3].closeAt ? ' · ปิด ' + fmtDate(x[3].closeAt) : '') + '</div></div>').join('') + '</div>' +
+    (isAdmin ? '<div class="row" style="margin-top:10px"><button class="btn sm" data-edit="' + esc(s.id) + '">' + ic('edit', 16) + 'แก้ไข</button><button class="btn sm" data-st="' + esc(s.id) + '">' + (s.status === 'ACTIVE' ? 'ปิดรอบอบรม' : 'เปิดรอบอบรมอีกครั้ง') + '</button><button class="btn sm" data-reg="' + esc(s.id) + '">' + ic('users', 16) + 'รายชื่อ</button></div>' : '<div class="row" style="margin-top:10px"><button class="btn sm" data-reg="' + esc(s.id) + '">' + ic('users', 16) + 'รายชื่อ</button></div>') + '</div>').join('') + '</div>';
+  setView(h);
+  const cp = $('#sCopy'); if (cp) cp.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url).then(() => toast('คัดลอกลิงก์แล้ว'), () => toast('คัดลอกไม่สำเร็จ กรุณาคัดลอกเอง', 'warn')); };
+  const add = $('#sAdd'); if (add) add.onclick = () => editSession(null, d.versions);
+  $$('[data-edit]').forEach((b) => b.onclick = () => editSession(d.sessions.find((s) => s.id === b.dataset.edit), d.versions));
+  $$('[data-reg]').forEach((b) => b.onclick = () => go('participants', { sessionId: b.dataset.reg }));
+  $$('[data-sw]').forEach((x) => x.onchange = async () => {
+    try { await withLoading(sapi('setSessionSwitch', { id: x.dataset.id, field: x.dataset.sw, value: x.checked })); toast((x.dataset.sw === 'pre' ? 'Pre-test' : 'Post-test') + (x.checked ? ' เปิดแล้ว' : ' ปิดแล้ว')); RENDER.sessions(); }
+    catch (e) { x.checked = !x.checked; showErr(e); }
+  });
+  $$('[data-st]').forEach((b) => b.onclick = async () => {
+    const s = d.sessions.find((x) => x.id === b.dataset.st);
+    const ok = await confirmBox(s.status === 'ACTIVE' ? 'ปิดรอบอบรม "' + s.name + '"? ผู้เข้าอบรมจะไม่สามารถทำแบบทดสอบในรอบนี้ได้ (ข้อมูลยังอยู่ครบ)' : 'เปิดรอบอบรม "' + s.name + '" อีกครั้ง?');
+    if (!ok) return;
+    try { await withLoading(sapi('setSessionSwitch', { id: s.id, field: 'status', value: s.status !== 'ACTIVE' })); toast('บันทึกแล้ว'); RENDER.sessions(); } catch (e) { showErr(e); }
+  });
+};
+function editSession(s, versions) {
+  const isNew = !s; s = s || {};
+  const st = S.config.settings || {};
+  const body = '<form id="esForm"><div class="field"><label>ชื่อรอบอบรม <span class="req">*</span></label><input type="text" name="name" maxlength="150" value="' + esc(s.name || '') + '" placeholder="เช่น อบรม อสม. รุ่นที่ 1"><div class="ferr"></div></div>' +
+    '<div class="field"><label>ชื่อโครงการ</label><input type="text" name="project" maxlength="200" value="' + esc(s.project || st.PROJECT_NAME || '') + '"></div>' +
+    '<div class="row"><div class="field"><label>วันที่อบรม <span class="req">*</span></label><input type="date" name="date" value="' + esc(s.date || '') + '"><div class="ferr"></div></div><div class="field"><label>จำนวนเป้าหมาย (คน)</label><input type="number" name="targetCount" min="0" value="' + esc(s.targetCount || '') + '"><div class="ferr"></div></div></div>' +
+    '<div class="row"><div class="field"><label>สถานที่อบรม</label><input type="text" name="location" maxlength="200" value="' + esc(s.location || '') + '"></div><div class="field"><label>หน่วยงานผู้จัด</label><input type="text" name="organizer" maxlength="200" value="' + esc(s.organizer || st.ORG_NAME || '') + '"></div></div>' +
+    '<div class="field"><label>ข้อสอบที่ใช้ (Pre/Post ใช้ชุดเดียวกัน)</label><select name="questionVersion">' + versions.map((v) => '<option value="' + esc(v.version) + '"' + ((s.questionVersion || '1.0') === v.version ? ' selected' : '') + '>เวอร์ชัน ' + esc(v.version) + ' (' + v.count + ' ข้อ)</option>').join('') + '</select><div class="ferr"></div></div>' +
+    '<div class="row"><div class="field" style="padding:10px;border:1px solid var(--line-2);border-radius:12px"><label class="switch"><input type="checkbox" name="preEnabled"' + (s.preEnabled ? ' checked' : '') + '><b>เปิด Pre-test</b></label><label style="margin-top:8px">เวลาเปิด (ว่าง = ทันที)</label><input type="datetime-local" name="preOpenAt" value="' + toLocalInput(s.preOpenAt) + '"><label>เวลาปิด (ว่าง = ไม่กำหนด)</label><input type="datetime-local" name="preCloseAt" value="' + toLocalInput(s.preCloseAt) + '"><div class="ferr"></div></div>' +
+    '<div class="field" style="padding:10px;border:1px solid var(--line-2);border-radius:12px"><label class="switch"><input type="checkbox" name="postEnabled"' + (s.postEnabled ? ' checked' : '') + '><b>เปิด Post-test</b></label><label style="margin-top:8px">เวลาเปิด (ว่าง = ทันที)</label><input type="datetime-local" name="postOpenAt" value="' + toLocalInput(s.postOpenAt) + '"><label>เวลาปิด (ว่าง = ไม่กำหนด)</label><input type="datetime-local" name="postCloseAt" value="' + toLocalInput(s.postCloseAt) + '"><div class="ferr"></div></div></div>' +
+    '<div class="field"><label>หมายเหตุ</label><input type="text" name="note" maxlength="500" value="' + esc(s.note || '') + '"></div><input type="hidden" name="status" value="' + esc(s.status || 'ACTIVE') + '"></form>';
+  openModal({ title: isNew ? 'สร้างรอบอบรม' : 'แก้ไขรอบอบรม', size: 'lg', body: body,
+    actions: [{ label: 'ยกเลิก' }, { label: 'บันทึก', cls: 'primary', icon: 'check', onClick: async (b) => {
+      const f = formData($('#esForm', b));
+      if (!isNew) f.id = s.id;
+      try { await withLoading(sapi('saveSession', f), 'กำลังบันทึก…'); toast('บันทึกรอบอบรมแล้ว'); b.remove(); S.sessionsCache = null; RENDER.sessions(); }
+      catch (e) { if (!markFields($('#esForm', b), e, { Pre_Close_At: 'preCloseAt', Post_Close_At: 'postCloseAt', Pre_Open_At: 'preOpenAt', Post_Open_At: 'postOpenAt' })) showErr(e); else toast(e.message, 'warn'); }
+      return false; } }] });
+}
+
+/* ---------- 6. ประเมินภาคปฏิบัติ ---------- */
+RENDER.practical = async function (params) {
+  const ss = await withLoading(loadSessions(true));
+  const sid = params.sessionId || S.pracSession || defaultSessionId(ss.sessions);
+  S.pracSession = sid;
+  setView(pageHead('ประเมินทักษะภาคปฏิบัติ', 'เลือกผู้เข้าอบรม แล้วประเมินทีละรายการ (ได้ = 1 คะแนน, ยังไม่ได้ = 0 คะแนน)') +
+    hint('ระบบคำนวณคะแนนรวมและผลผ่าน/ไม่ผ่านเอง (ผ่านเมื่อได้ตั้งแต่ ' + esc((S.config.settings || {}).PRACTICAL_PASS_SCORE || 8) + ' คะแนน) · ประเมินซ้ำได้ ผลเดิมยังเก็บเป็นประวัติ') +
+    '<div class="grid g2"><div class="card"><div class="filters"><div class="field grow"><label>รอบอบรม</label><select id="prSess">' + sessionOptions(ss.sessions, sid) + '</select></div></div>' +
+    '<div class="field"><label>ค้นหาผู้เข้าอบรม</label><input type="search" id="prQ" placeholder="ชื่อ / รหัส / หมู่บ้าน"></div><div id="prList"><div class="skeleton"></div></div></div>' +
+    '<div class="card" id="prForm"><div class="empty">' + ic('hand', 32) + '<div>เลือกผู้เข้าอบรมจากรายการด้านซ้ายเพื่อเริ่มประเมิน</div></div></div></div>');
+  const items = await sapi('getPracticalItems');
+  const load = async () => {
+    const s = $('#prSess').value; S.pracSession = s;
+    if (!s) { $('#prList').innerHTML = '<div class="empty">ยังไม่มีรอบอบรม</div>'; return; }
+    const d = await withLoading(sapi('getParticipants', { sessionId: s, onlyEnrolled: true }));
+    const q = () => $('#prQ').value.trim().toLowerCase();
+    const t = dataTable($('#prList'), { columns: [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ–สกุล' }, { key: 'village', label: 'หมู่บ้าน' },
+      { key: 'practical', label: 'ปฏิบัติ', type: 'num', render: (r) => r.practical === null ? '<span class="badge b-mute">ยังไม่ประเมิน</span>' : r.practical + ' ' + (r.practicalPass ? '<span class="badge b-pass">ผ่าน</span>' : '<span class="badge b-fail">ไม่ผ่าน</span>') },
+      { key: '_a', label: '', nosort: true, render: (r) => '<button class="btn sm primary" data-pick="' + esc(r.id) + '">ประเมิน</button>' }],
+      rows: d.participants, empty: 'ยังไม่มีผู้เข้าอบรมในรอบนี้', filter: (r) => !q() || (r.name + r.code + r.village).toLowerCase().indexOf(q()) >= 0,
+      after: (c) => $$('[data-pick]', c).forEach((b) => b.onclick = () => form(d.participants.find((x) => x.id === b.dataset.pick))) });
+    $('#prQ').oninput = t.render;
+    if (params.participantId) { const p = d.participants.find((x) => x.id === params.participantId); if (p) form(p); params.participantId = null; }
+  };
+  const form = (p) => {
+    const sc = {};
+    const draw = () => {
+      const tot = items.items.reduce((a, it) => a + (sc[it.no] === 1 ? 1 : 0), 0), done = Object.keys(sc).length;
+      $('#prTotal').innerHTML = 'ประเมินแล้ว ' + done + '/' + items.items.length + ' รายการ · คะแนนรวม (ตัวอย่าง) <b>' + tot + '</b>/' + items.items.length + ' ' + (done === items.items.length ? (tot >= items.passScore ? '<span class="badge b-pass">ผ่าน</span>' : '<span class="badge b-fail">ต้องพัฒนาเพิ่มเติม</span>') : '');
+      $('#prSave').disabled = done !== items.items.length;
+    };
+    $('#prForm').innerHTML = '<div class="person" style="margin-bottom:10px"><div class="avatar">' + esc(p.firstName.charAt(0)) + '</div><div><b>' + esc(p.name) + '</b><div class="sub" style="margin:0">' + esc(p.code) + ' · ' + esc(p.village) + (p.practical !== null ? ' · ผลล่าสุด ' + p.practical + ' คะแนน' : '') + '</div></div></div>' +
+      items.items.map((it) => '<div class="prac-item"><div class="no">' + it.no + '</div><div class="txt">' + esc(it.text) + '</div><div class="seg"><button type="button" data-no="' + it.no + '" data-v="1">ได้ (1)</button><button type="button" data-no="' + it.no + '" data-v="0">ยังไม่ได้ (0)</button></div></div>').join('') +
+      '<div class="row" style="margin:6px 0"><button class="btn sm" id="prAll1">ได้ทุกข้อ</button><button class="btn sm" id="prClr">ล้าง</button></div>' +
+      '<div class="field"><label>ประเด็นที่ควรฝึกเพิ่มเติม / หมายเหตุ</label><textarea id="prNote" maxlength="500"></textarea></div>' +
+      '<div class="hint" id="prTotal"></div><div class="sub">ผู้ประเมิน: ' + esc(S.user.name) + ' · วันเวลา: บันทึกอัตโนมัติเมื่อกดบันทึก</div>' +
+      '<button class="btn primary lg block" id="prSave" disabled>' + ic('check') + 'บันทึกผลประเมิน</button>';
+    const paint = () => $$('#prForm .seg button').forEach((b) => { const v = sc[b.dataset.no]; b.className = v === Number(b.dataset.v) ? (v === 1 ? 'on1' : 'on0') : ''; });
+    $$('#prForm .seg button').forEach((b) => b.onclick = () => { sc[b.dataset.no] = Number(b.dataset.v); paint(); draw(); });
+    $('#prAll1').onclick = () => { items.items.forEach((it) => { sc[it.no] = 1; }); paint(); draw(); };
+    $('#prClr').onclick = () => { Object.keys(sc).forEach((k) => delete sc[k]); paint(); draw(); };
+    $('#prSave').onclick = async () => {
+      try {
+        const r = await withLoading(sapi('savePracticalResult', { sessionId: $('#prSess').value, participantId: p.id, scores: items.items.map((it) => ({ no: it.no, score: sc[it.no] })), note: $('#prNote').value }), 'กำลังบันทึก…');
+        toast('บันทึกแล้ว: ' + p.name + ' ได้ ' + r.total + '/' + r.max + ' คะแนน ' + (r.pass ? '(ผ่าน)' : '(ต้องพัฒนาเพิ่มเติม)'));
+        $('#prForm').innerHTML = '<div class="empty">' + ic('check', 32) + '<div>บันทึกผลของ ' + esc(p.name) + ' แล้ว – เลือกผู้เข้าอบรมคนถัดไป</div></div>';
+        load();
+      } catch (e) { showErr(e); }
+    };
+    draw();
+    if (window.innerWidth < 960) $('#prForm').scrollIntoView({ behavior: 'smooth' });
+  };
+  $('#prSess').onchange = () => { $('#prForm').innerHTML = '<div class="empty">เลือกผู้เข้าอบรม</div>'; load(); };
+  await load();
+};
+
+/* ---------- 7. ผลคะแนนรายบุคคล ---------- */
+RENDER.scores = async function () {
+  const ss = await withLoading(loadSessions(true));
+  const sid = S.scoreSession || defaultSessionId(ss.sessions);
+  setView(pageHead('ผลคะแนนรายบุคคล', 'คะแนน Pre-test, Post-test, ผลต่าง และภาคปฏิบัติของผู้เข้าอบรมแต่ละคน', '<button class="btn" id="scXls">' + ic('xls', 18) + 'Excel</button><button class="btn" id="scPrint">' + ic('print', 18) + 'พิมพ์</button>') +
+    '<div class="card"><div class="filters"><div class="field grow"><label>รอบอบรม</label><select id="scSess">' + sessionOptions(ss.sessions, sid) + '</select></div>' +
+    '<div class="field grow"><label>ค้นหา</label><input type="search" id="scQ" placeholder="ชื่อ / นามสกุล / รหัส"></div><div class="field"><label>หมู่บ้าน</label><select id="scVil"><option value="">ทั้งหมด</option></select></div>' +
+    '<div class="field"><label>สถานะ</label><select id="scSt"><option value="">ทั้งหมด</option><option value="pass">ผ่าน Post-test</option><option value="fail">ไม่ผ่าน Post-test</option><option value="nopre">ยังไม่ทำ Pre</option><option value="nopost">ยังไม่ทำ Post</option><option value="noprac">ยังไม่ประเมินปฏิบัติ</option></select></div></div>' +
+    '<div class="print-only"><h2>ผลคะแนนรายบุคคล</h2></div><div id="scTable"><div class="skeleton"></div></div></div>');
+  const load = async () => {
+    const s = $('#scSess').value; S.scoreSession = s;
+    if (!s) { $('#scTable').innerHTML = '<div class="empty">ยังไม่มีรอบอบรม</div>'; return; }
+    const d = await withLoading(sapi('getParticipants', { sessionId: s, onlyEnrolled: true }));
+    $('#scVil').innerHTML = '<option value="">ทั้งหมด</option>' + d.villages.map((v) => '<option value="' + esc(v.id) + '">' + esc(v.name) + '</option>').join('');
+    const q = () => $('#scQ').value.trim().toLowerCase(), v = () => $('#scVil').value, stt = () => $('#scSt').value;
+    const fs = { pass: (r) => r.postPass === true, fail: (r) => r.postPass === false, nopre: (r) => r.pre === null, nopost: (r) => r.post === null, noprac: (r) => r.practical === null };
+    const t = dataTable($('#scTable'), { columns: [{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ–สกุล' }, { key: 'village', label: 'หมู่บ้าน' }, { key: 'moo', label: 'หมู่', type: 'num' },
+      { key: 'pre', label: 'Pre-test', type: 'num' }, { key: 'post', label: 'Post-test', type: 'num' }, { key: 'diff', label: 'ผลต่าง', type: 'num', render: (r) => r.diff === null ? '' : (r.diff > 0 ? '+' : '') + r.diff },
+      { key: 'postPass', label: 'ผล Post', render: (r) => r.postPass === null ? '' : (r.postPass ? '<span class="badge b-pass">ผ่าน</span>' : '<span class="badge b-fail">ไม่ผ่าน</span>') },
+      { key: 'practical', label: 'ปฏิบัติ', type: 'num', render: (r) => r.practical === null ? '' : r.practical + (r.practicalPass ? ' <span class="badge b-pass">ผ่าน</span>' : ' <span class="badge b-fail">ไม่ผ่าน</span>') },
+      { key: '_v', label: '', nosort: true, cls: 'no-print', render: (r) => '<button class="btn sm" data-view="' + esc(r.id) + '">' + ic('eye', 16) + 'ดู</button>' }],
+      rows: d.participants, filter: (r) => (!q() || (r.name + r.code).toLowerCase().indexOf(q()) >= 0) && (!v() || r.villageId === v()) && (!stt() || fs[stt()](r)),
+      after: (c) => $$('[data-view]', c).forEach((b) => b.onclick = () => showParticipant(b.dataset.view, load)) });
+    $('#scQ').oninput = t.render; $('#scVil').onchange = t.render; $('#scSt').onchange = t.render;
+  };
+  $('#scSess').onchange = load;
+  $('#scXls').onclick = () => exportReport('INDIVIDUAL', $('#scSess').value, 'XLSX');
+  $('#scPrint').onclick = () => { sapi('writeAuditLog', { action: 'PRINT', entity: 'Scores' }).catch(() => { }); window.print(); };
+  await load();
+};
+
+/* ---------- 8. รายงาน ---------- */
+RENDER.reports = async function () {
+  const ss = await withLoading(loadSessions(true));
+  const types = (await sapi('getReports', {})).types;
+  const sid = S.repSession || defaultSessionId(ss.sessions);
+  setView(pageHead('รายงานผลการอบรม', 'เลือกประเภทรายงานและรอบอบรม แล้วพิมพ์หรือส่งออกไฟล์', '<button class="btn" id="rpPrint">' + ic('print', 18) + 'พิมพ์ / PDF</button><button class="btn" id="rpXls">' + ic('xls', 18) + 'Excel</button><button class="btn" id="rpCsv">CSV</button><button class="btn" id="rpG">Google Sheets</button>') +
+    '<div class="card no-print" style="margin-bottom:14px"><div class="filters"><div class="field grow"><label>ประเภทรายงาน</label><select id="rpType">' + types.map((t) => '<option value="' + t.key + '"' + (t.key === (S.repType || 'SUMMARY') ? ' selected' : '') + '>' + esc(t.label) + '</option>').join('') + '</select></div>' +
+    '<div class="field grow"><label>รอบอบรม</label><select id="rpSess">' + sessionOptions(ss.sessions, sid) + '</select></div><div class="field"><label>คะแนนกรณีสอบใหม่</label><select id="rpBasis"><option value="">ตามค่าตั้งค่าระบบ</option><option value="LATEST">ครั้งล่าสุด</option><option value="FIRST">ครั้งแรก</option></select></div>' +
+    '<button class="btn primary" id="rpGo" style="margin-bottom:0">' + ic('refresh', 18) + 'แสดงรายงาน</button></div>' +
+    '<div class="filters" style="margin:0"><div class="field grow"><label>ค้นหาชื่อ–นามสกุล</label><input type="search" id="rpQ"></div><div class="field"><label>หมู่บ้าน</label><select id="rpVil"><option value="">ทั้งหมด</option></select></div><div class="field" style="max-width:130px"><label>หมู่ที่</label><input type="number" id="rpMoo" min="1"></div></div>' +
+    '<p class="sub" style="margin:6px 0 0">PDF: กด "พิมพ์ / PDF" แล้วเลือกเครื่องพิมพ์ "บันทึกเป็น PDF (Save as PDF)" · ' + (S.user.role === 'TRAINER' ? 'วิทยากรส่งออกได้เฉพาะรายงานสรุปและรายงานตามหมู่บ้าน (เว้นแต่ผู้ดูแลระบบเปิดสิทธิ์)' : 'การส่งออกทุกครั้งถูกบันทึกประวัติ') + '</p></div>' +
+    '<div id="rpOut"></div>');
+  const show = async () => {
+    const type = $('#rpType').value, s = $('#rpSess').value;
+    S.repType = type; S.repSession = s;
+    if (!s) { $('#rpOut').innerHTML = '<div class="card"><div class="empty">ยังไม่มีรอบอบรม</div></div>'; return; }
+    let r;
+    try { r = await withLoading(sapi('getReports', { type: type, sessionId: s, basis: $('#rpBasis').value }), 'กำลังสร้างรายงาน…'); } catch (e) { showErr(e); return; }
+    S.lastReport = r;
+    const vils = {};
+    r.tables.forEach((t) => t.rows.forEach((x) => { if (x.village) vils[x.village] = 1; }));
+    const vs = $('#rpVil'), cur = vs.value;
+    vs.innerHTML = '<option value="">ทั้งหมด</option>' + Object.keys(vils).sort((a, b) => a.localeCompare(b, 'th')).map((v) => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+    let h = '<div class="card"><div style="text-align:center;margin-bottom:12px"><h2 style="font-size:1.2rem">' + esc(r.title) + '</h2><div class="sub" style="margin:0">' + esc(r.session.project || '') + '<br>' + esc(r.session.name) + ' · วันที่ ' + esc(r.session.dateTh) + (r.session.location ? ' · ' + esc(r.session.location) : '') + '<br>' + esc(r.org) + ' ' + esc(r.area) + '</div><div class="sub" style="margin:4px 0 0">' + esc(r.basisLabel) + ' · ออกรายงาน ' + esc(r.generatedAtTh) + '</div></div>';
+    if (type === 'SUMMARY') h += '<ul class="summary-list" style="margin-bottom:12px">' + r.summaryText.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    r.tables.forEach((t, i) => { h += (t.title ? '<h3 style="margin:14px 0 6px">' + esc(t.title) + '</h3>' : '') + '<div id="rpT' + i + '"></div>' + (t.legend ? '<div class="sub" style="margin-top:8px">' + t.legend.map(esc).join('<br>') + '</div>' : ''); });
+    h += '<div class="print-only" style="margin-top:30px"><div style="display:flex;justify-content:space-around;text-align:center"><div>ลงชื่อ ..................................................<br>ผู้รายงาน</div><div>ลงชื่อ ..................................................<br>ผู้รับผิดชอบโครงการ</div></div></div></div>';
+    $('#rpOut').innerHTML = h;
+    const q = () => $('#rpQ').value.trim().toLowerCase(), v = () => $('#rpVil').value, m = () => $('#rpMoo').value;
+    const tbls = r.tables.map((t, i) => dataTable($('#rpT' + i), { columns: t.columns, rows: t.rows,
+      filter: (x) => (!q() || !('name' in x) || String(x.name).toLowerCase().indexOf(q()) >= 0) && (!v() || !('village' in x) || x.village === v()) && (!m() || !('moo' in x) || String(x.moo) === m()) }));
+    const re = () => tbls.forEach((t) => t.render());
+    $('#rpQ').oninput = re; $('#rpVil').onchange = re; $('#rpMoo').oninput = re;
+  };
+  $('#rpGo').onclick = show;
+  $('#rpType').onchange = show; $('#rpSess').onchange = show; $('#rpBasis').onchange = show;
+  const ex = (f) => () => exportReport($('#rpType').value, $('#rpSess').value, f, $('#rpBasis').value);
+  $('#rpXls').onclick = ex('XLSX'); $('#rpCsv').onclick = ex('CSV'); $('#rpG').onclick = ex('GSHEET');
+  $('#rpPrint').onclick = () => { if (!S.lastReport) return; sapi('writeAuditLog', { action: 'PRINT', entity: 'Reports', entityId: $('#rpType').value }).catch(() => { }); window.print(); };
+  await show();
+};
+
+/* ---------- 9. คำขอสอบใหม่ ---------- */
+RENDER.reattempts = async function () {
+  const isAdmin = S.user.role === 'ADMIN';
+  setView(pageHead('คำขอสอบใหม่', 'อนุมัติให้ผู้เข้าอบรมทำแบบทดสอบซ้ำในกรณีจำเป็น ผลครั้งเดิมยังเก็บไว้เสมอ') +
+    hint('ยื่นคำขอได้จากหน้า <b>ทะเบียนผู้เข้าอบรม → ดู → ขอสอบใหม่</b>' + (isAdmin ? ' · ผู้ดูแลระบบอนุมัติ/ไม่อนุมัติได้ที่หน้านี้' : ' · ผู้ดูแลระบบเป็นผู้อนุมัติ')) +
+    '<div class="card"><div class="filters"><div class="field"><label>สถานะ</label><select id="raSt"><option value="PENDING">รออนุมัติ</option><option value="APPROVED">อนุมัติแล้ว (ยังไม่สอบ)</option><option value="USED">สอบใหม่แล้ว</option><option value="REJECTED">ไม่อนุมัติ</option><option value="">ทั้งหมด</option></select></div></div><div id="raT"></div></div>');
+  const load = async () => {
+    const l = await withLoading(sapi('listReattempts', { status: $('#raSt').value }));
+    dataTable($('#raT'), { columns: [{ key: 'requestedAt', label: 'วันที่ขอ', type: 'date' }, { key: 'name', label: 'ผู้เข้าอบรม', render: (r) => esc(r.code + ' ' + r.name) }, { key: 'session', label: 'รอบอบรม' }, { key: 'typeLabel', label: 'แบบทดสอบ' },
+      { key: 'reason', label: 'เหตุผล' }, { key: 'requestedBy', label: 'ผู้ขอ' }, { key: 'statusLabel', label: 'สถานะ', render: (r) => '<span class="badge ' + ({ PENDING: 'b-warn', APPROVED: 'b-info', USED: 'b-pass', REJECTED: 'b-fail', CANCELLED: 'b-mute' }[r.status]) + '">' + esc(r.statusLabel) + '</span>' + (r.decidedBy ? '<div class="sub" style="margin:0">' + esc(r.decidedBy) + ' ' + fmtDate(r.decidedAt) + '</div>' : '') },
+      { key: '_a', label: '', nosort: true, cls: 'nowrap', render: (r) => isAdmin && r.status === 'PENDING' ? '<button class="btn sm primary" data-ok="' + esc(r.id) + '">อนุมัติ</button> <button class="btn sm danger" data-no="' + esc(r.id) + '">ไม่อนุมัติ</button>' : (isAdmin && r.status === 'APPROVED' ? '<button class="btn sm" data-cancel="' + esc(r.id) + '">ยกเลิกการอนุมัติ</button>' : '') }],
+      rows: l, empty: 'ไม่มีคำขอ',
+      after: (c) => {
+        const dec = (id, decision, label) => async () => {
+          const note = decision === 'APPROVED' ? '' : await promptBox(label, 'เหตุผล', { ok: label, danger: true });
+          if (decision !== 'APPROVED' && !note) return;
+          try { await withLoading(sapi('decideReattempt', { requestId: id, decision: decision, note: note })); toast('บันทึกแล้ว'); refreshPending(); load(); } catch (e) { showErr(e); }
+        };
+        $$('[data-ok]', c).forEach((b) => b.onclick = dec(b.dataset.ok, 'APPROVED'));
+        $$('[data-no]', c).forEach((b) => b.onclick = dec(b.dataset.no, 'REJECTED', 'ไม่อนุมัติ'));
+        $$('[data-cancel]', c).forEach((b) => b.onclick = dec(b.dataset.cancel, 'CANCELLED', 'ยกเลิกการอนุมัติ'));
+      } });
+  };
+  $('#raSt').onchange = load;
+  await load();
+};
+
+/* ---------- 10. จัดการข้อสอบ ---------- */
+RENDER.questions = async function (params) {
+  const d = await withLoading(sapi('getQuestions', { version: params.version || '' }));
+  const byCat = {};
+  d.questions.forEach((q) => { (byCat[q.categoryNo] = byCat[q.categoryNo] || []).push(q); });
+  let h = pageHead('จัดการข้อสอบ', 'คลังข้อสอบ Pre-test / Post-test พร้อมเฉลย (แสดงเฉพาะเจ้าหน้าที่ ไม่ส่งไปหน้าจอผู้สอบ)',
+    '<select id="qVer" style="width:auto">' + d.versions.map((v) => '<option value="' + esc(v.version) + '"' + (v.version === d.version ? ' selected' : '') + '>เวอร์ชัน ' + esc(v.version) + (v.version === d.defaultVersion ? ' (ค่าเริ่มต้น)' : '') + '</option>').join('') + '</select>' +
+    '<button class="btn" id="qClone">' + ic('plus', 18) + 'สร้างเวอร์ชันใหม่</button>' + (d.locked ? '' : '<button class="btn primary" id="qAdd">' + ic('plus', 18) + 'เพิ่มข้อสอบ</button>') + '<button class="btn" id="qPrint">' + ic('print', 18) + 'พิมพ์ชุดข้อสอบ</button><button class="btn" id="qKey">' + ic('print', 18) + 'พิมพ์เฉลย</button>');
+  h += d.locked ? hint('เวอร์ชัน ' + esc(d.version) + ' มีผลสอบแล้ว จึง<b>ล็อกไม่ให้แก้ไข</b> เพื่อให้ตรวจสอบย้อนหลังได้ถูกต้อง หากต้องปรับข้อสอบ ให้กด "สร้างเวอร์ชันใหม่" แล้วกำหนดให้รอบอบรมใหม่ใช้เวอร์ชันนั้น', 'warn') : hint('เวอร์ชันนี้ยังไม่มีผลสอบ แก้ไขได้ · ตรวจสอบโจทย์ ตัวเลือก และเฉลยให้ตรงกับเอกสารหลักสูตรก่อนใช้งานจริง');
+  h += '<div class="card"><div id="qPrintArea"><div class="print-only"><h2 style="text-align:center">แบบทดสอบความรู้ก่อนเรียน / หลังเรียน ระบบ BN SMART ELDERLY CARE</h2><p style="text-align:center">ชื่อ–สกุล ......................................... หมู่บ้าน .................. หมู่ที่ ...... วันที่ ............ ☐ Pre-test ☐ Post-test</p></div>' +
+    Object.keys(byCat).sort((a, b) => a - b).map((c) => '<h3 style="margin:14px 0 8px">หมวดที่ ' + c + ' ' + esc(byCat[c][0].category) + ' (' + byCat[c].length + ' ข้อ)</h3>' + byCat[c].map((q) =>
+      '<div style="padding:10px 0;border-bottom:1px solid var(--line-2)' + (q.status !== 'ACTIVE' ? ';opacity:.5' : '') + '"><div style="display:flex;gap:8px"><b>' + q.no + '.</b><div style="flex:1">' + esc(q.text) + (q.status !== 'ACTIVE' ? ' <span class="badge b-mute">ไม่ใช้งาน</span>' : '') + '<div style="margin-top:4px">' +
+      q.options.map((o, i) => '<div class="' + (LETTERS[i] === q.correct ? 'keyline' : '') + '">' + LETTERS[i] + '. ' + esc(o) + (LETTERS[i] === q.correct ? ' <span class="badge b-pass no-key">เฉลย</span>' : '') + '</div>').join('') + '</div></div>' +
+      (d.locked ? '' : '<button class="btn sm no-print" data-edit="' + esc(q.id) + '">' + ic('edit', 16) + 'แก้ไข</button>') + '</div></div>').join('')).join('') + '</div>' +
+    '<p class="sub" style="margin-top:12px">รวม ' + d.questions.filter((q) => q.status === 'ACTIVE').length + ' ข้อ · เฉลย: ' + d.questions.filter((q) => q.status === 'ACTIVE').map((q) => q.no + '.' + q.correct).join(' ') + '</p></div>' +
+    '<style id="qPrintStyle"></style>';
+  setView(h);
+  $('#qVer').onchange = (e) => go('questions', { version: e.target.value });
+  $('#qClone').onclick = async () => {
+    const to = await promptBox('สร้างเวอร์ชันใหม่จากเวอร์ชัน ' + d.version, 'ชื่อเวอร์ชันใหม่ (ตัวเลข/อังกฤษ เช่น 1.1)', { ok: 'สร้าง', min: 1 });
+    if (!to) return;
+    try { await withLoading(sapi('cloneQuestionVersion', { from: d.version, to: to.trim() })); toast('สร้างเวอร์ชัน ' + to + ' แล้ว'); go('questions', { version: to.trim() }); } catch (e) { showErr(e); }
+  };
+  const pr = (withKey) => () => {
+    $('#qPrintStyle').textContent = withKey ? '@media print{.keyline{font-weight:700;text-decoration:underline}}' : '@media print{.no-key{display:none!important}}';
+    sapi('writeAuditLog', { action: 'PRINT', entity: 'Questions', entityId: d.version, detail: withKey ? 'พิมพ์เฉลย' : 'พิมพ์ชุดข้อสอบ' }).catch(() => { });
+    window.print();
+  };
+  $('#qPrint').onclick = pr(false); $('#qKey').onclick = pr(true);
+  const add = $('#qAdd'); if (add) add.onclick = () => editQuestion(null, d);
+  $$('[data-edit]').forEach((b) => b.onclick = () => editQuestion(d.questions.find((q) => q.id === b.dataset.edit), d));
+};
+function editQuestion(q, d) {
+  const isNew = !q; q = q || { options: ['', '', '', ''], correct: '', categoryNo: 1, category: '', score: 1, status: 'ACTIVE' };
+  const body = '<form id="eqForm"><div class="row"><div class="field" style="flex:0 1 120px"><label>หมวดที่</label><input type="number" name="categoryNo" min="1" max="20" value="' + esc(q.categoryNo) + '"><div class="ferr"></div></div><div class="field"><label>ชื่อหมวด</label><input type="text" name="category" value="' + esc(q.category) + '"><div class="ferr"></div></div></div>' +
+    '<div class="field"><label>โจทย์</label><textarea name="text">' + esc(q.text || '') + '</textarea><div class="ferr"></div></div>' +
+    LETTERS.map((l, i) => '<div class="field"><label>ตัวเลือก ' + l + '</label><input type="text" name="opt' + i + '" value="' + esc(q.options[i] || '') + '"></div>').join('') +
+    '<div class="row"><div class="field"><label>เฉลย</label><select name="correct"><option value="">— เลือก —</option>' + LETTERS.map((l) => '<option' + (q.correct === l ? ' selected' : '') + '>' + l + '</option>').join('') + '</select><div class="ferr"></div></div>' +
+    '<div class="field"><label>คะแนน</label><input type="number" name="score" min="1" max="10" value="' + esc(q.score) + '"></div><div class="field"><label>สถานะ</label><select name="status"><option value="ACTIVE">ใช้งาน</option><option value="INACTIVE"' + (q.status === 'INACTIVE' ? ' selected' : '') + '>ไม่ใช้งาน</option></select></div></div><div class="ferr" id="eqOpt"></div><input type="hidden" name="options"></form>';
+  openModal({ title: isNew ? 'เพิ่มข้อสอบ (เวอร์ชัน ' + d.version + ')' : 'แก้ไขข้อ ' + q.no + ' (เวอร์ชัน ' + d.version + ')', size: 'lg', body: body,
+    actions: [{ label: 'ยกเลิก' }, { label: 'บันทึก', cls: 'primary', icon: 'check', onClick: async (b) => {
+      const f = formData($('#eqForm', b));
+      const payload = { id: isNew ? '' : q.id, version: d.version, text: f.text, options: [f.opt0, f.opt1, f.opt2, f.opt3], correct: f.correct, categoryNo: f.categoryNo, category: f.category, score: f.score, status: f.status };
+      try { await withLoading(sapi('saveQuestion', payload)); toast('บันทึกข้อสอบแล้ว'); b.remove(); go('questions', { version: d.version }); }
+      catch (e) { if (!markFields($('#eqForm', b), e)) showErr(e); else toast(e.message, 'warn'); }
+      return false; } }] });
+}
+
+/* ---------- 11. นำเข้า / ส่งออก ---------- */
+const IMPORT_FIELDS = [
+  ['code', 'รหัสผู้เข้าอบรม', /รหัส/], ['fullName', 'ชื่อ–สกุล (รวมช่องเดียว)', /ชื่อ\s*[-–—]?\s*(นาม)?สกุล/], ['prefix', 'คำนำหน้า', /คำนำหน้า/],
+  ['firstName', 'ชื่อ', /^ชื่อ$|first\s*name/i], ['lastName', 'นามสกุล', /^(นาม)?สกุล$|last\s*name/i],
+  ['villageMoo', 'หมู่บ้าน/หมู่ที่ (รวม)', /หมู่บ้าน\s*\/\s*หมู่/], ['village', 'หมู่บ้าน', /^หมู่บ้าน$|village/i], ['moo', 'หมู่ที่', /^หมู่ที่$|^หมู่$|^ม\.?$/],
+  ['organization', 'หน่วยงาน', /หน่วยงาน|สังกัด/], ['roleType', 'บทบาท', /^บทบาท$|ตำแหน่ง/], ['phone', 'โทรศัพท์', /โทร|phone/i],
+  ['pre', 'คะแนน Pre-test', /pre/i], ['post', 'คะแนน Post-test', /post/i], ['practical', 'คะแนนภาคปฏิบัติ', /ปฏิบัติ/], ['note', 'หมายเหตุ', /หมายเหตุ/]
+];
+function autoMap(headers) {
+  const map = {}, used = {};
+  IMPORT_FIELDS.forEach((f) => {
+    const i = headers.findIndex((h, j) => {
+      if (used[j]) return false;
+      const s = String(h || '').trim();
+      if (!s) return false;
+      if ((f[0] === 'pre' || f[0] === 'post' || f[0] === 'practical') && /%|ผ่าน|ผลต่าง/.test(s)) return false;
+      return f[2].test(s);
+    });
+    if (i >= 0) { map[f[0]] = i; used[i] = 1; }
+  });
+  return map;
+}
+function guessHeaderRow(values) {
+  let best = 0, score = -1;
+  values.slice(0, 15).forEach((r, i) => {
+    const s = r.filter((c) => /ชื่อ|สกุล|หมู่|รหัส|คะแนน|pre|post|บทบาท|หน่วยงาน/i.test(String(c || ''))).length;
+    if (s > score) { score = s; best = i; }
+  });
+  return best;
+}
+function parseCsv(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\n') { row.push(cur.replace(/\r$/, '')); rows.push(row); row = []; cur = ''; } else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+RENDER.importExport = async function () {
+  const ss = await withLoading(loadSessions(true));
+  S.imp = { values: null, headerRow: 0, map: {}, preview: null };
+  setView(pageHead('นำเข้า / ส่งออกข้อมูล', 'นำเข้ารายชื่อและคะแนนเดิมจาก Excel/CSV อย่างปลอดภัย และส่งออกข้อมูลเป็นไฟล์') +
+    '<div class="tabs"><button class="tab on" data-tab="imp">นำเข้าข้อมูล</button><button class="tab" data-tab="exp">ส่งออกข้อมูล</button></div><div id="ieBody"></div>');
+  const tabs = { imp: () => importUI(ss), exp: () => exportUI(ss) };
+  $$('.tab').forEach((t) => t.onclick = () => { $$('.tab').forEach((x) => x.classList.toggle('on', x === t)); tabs[t.dataset.tab](); });
+  importUI(ss);
+};
+function exportUI(ss) {
+  const sid = defaultSessionId(ss.sessions);
+  const items = [['PARTICIPANTS', 'รายชื่อผู้เข้าอบรม'], ['PRETEST', 'คะแนน Pre-test'], ['POSTTEST', 'คะแนน Post-test'], ['COMPARE', 'เปรียบเทียบก่อน–หลัง'], ['PRACTICAL', 'คะแนนภาคปฏิบัติ'], ['INDIVIDUAL', 'คะแนนรายบุคคล (ครบทุกส่วน)'], ['SUMMARY', 'รายงานสรุปผล'], ['ATTEMPTS', 'ประวัติการสอบทุกครั้ง']];
+  $('#ieBody').innerHTML = '<div class="card"><div class="field" style="max-width:520px"><label>รอบอบรม</label><select id="exSess">' + sessionOptions(ss.sessions, sid) + '</select></div>' +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>ข้อมูล</th><th>ส่งออก</th></tr></thead><tbody>' + items.map((i) => '<tr><td>' + esc(i[1]) + '</td><td class="nowrap"><button class="btn sm" data-x="' + i[0] + '" data-f="XLSX">' + ic('xls', 16) + 'Excel</button> <button class="btn sm" data-x="' + i[0] + '" data-f="CSV">CSV</button> <button class="btn sm" data-x="' + i[0] + '" data-f="GSHEET">Google Sheets</button></td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="sub">การส่งออกข้อมูลรายบุคคลทุกครั้งถูกบันทึกใน Audit Log · กรุณาเก็บไฟล์ไว้ในที่ปลอดภัยตามนโยบาย PDPA ของหน่วยงาน</p></div>';
+  $$('[data-x]').forEach((b) => b.onclick = () => exportReport(b.dataset.x, $('#exSess').value, b.dataset.f));
+}
+function importUI(ss) {
+  const I = S.imp;
+  $('#ieBody').innerHTML = hint('<b>ขั้นตอน:</b> 1) เลือกไฟล์หรือชีต → 2) เลือกแถวหัวตาราง และจับคู่คอลัมน์ → 3) ตรวจสอบตัวอย่าง (ระบบตรวจข้อมูลซ้ำ/ไม่ครบ) → 4) ยืนยันนำเข้า · ระบบ<b>ไม่เขียนทับ</b>ข้อมูลเดิม และสำรองชีตอัตโนมัติก่อนนำเข้า') +
+    '<div class="grid g2"><div class="card"><h3>1. จากไฟล์ในเครื่อง (.xlsx / .csv)</h3><div class="sub">เช่น ไฟล์ "แบบบันทึกคะแนนรายบุคคล_BN_SMART_ELDERLY_CARE.xlsx"</div><input type="file" id="imFile" accept=".xlsx,.xls,.csv"><div class="field" style="margin-top:8px" id="imSheetBox" hidden><label>ชีต</label><select id="imSheet"></select></div></div>' +
+    '<div class="card"><h3>หรือ จากชีตใน Google Sheets ไฟล์นี้</h3><div class="sub">กรณีนำไฟล์ Excel เข้า Google Sheets (ไฟล์ → นำเข้า → แทรกชีตใหม่) ไว้แล้ว</div><div class="row"><select id="imGs" style="flex:1"><option value="">กำลังโหลด…</option></select><button class="btn" id="imGsLoad">อ่านข้อมูล</button></div></div></div>' +
+    '<div id="imStep2"></div><div id="imStep3"></div>';
+  sapi('listImportSheets').then((l) => { $('#imGs').innerHTML = l.length ? l.map((s) => '<option value="' + esc(s.name) + '">' + esc(s.name) + ' (' + s.rows + ' แถว)</option>').join('') : '<option value="">ไม่พบชีตอื่นนอกจากชีตของระบบ</option>'; }).catch(showErr);
+  let wb = null;
+  $('#imFile').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      if (/\.csv$/i.test(f.name)) { setValues(parseCsv((await f.text()).replace(/^﻿/, ''))); $('#imSheetBox').hidden = true; return; }
+      if (!window.XLSX) { toast('ไม่สามารถโหลดตัวอ่านไฟล์ Excel ได้ กรุณาบันทึกไฟล์เป็น CSV หรือใช้วิธีนำเข้าผ่าน Google Sheets', 'err'); return; }
+      wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
+      $('#imSheet').innerHTML = wb.SheetNames.map((n) => '<option>' + esc(n) + '</option>').join('');
+      $('#imSheetBox').hidden = wb.SheetNames.length < 2;
+      readWb();
+    } catch (x) { console.error(x); toast('อ่านไฟล์ไม่สำเร็จ: ' + x.message, 'err'); }
+  };
+  const readWb = () => { const ws = wb.Sheets[$('#imSheet').value || wb.SheetNames[0]]; setValues(XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '', dateNF: 'yyyy-mm-dd' })); };
+  $('#imSheet').onchange = readWb;
+  $('#imGsLoad').onclick = async () => { const n = $('#imGs').value; if (!n) return; try { const d = await withLoading(sapi('readImportSheet', { name: n })); setValues(d.values); } catch (e) { showErr(e); } };
+  function setValues(vals) {
+    I.values = (vals || []).map((r) => r.map((c) => (c === null || c === undefined) ? '' : String(c).trim()));
+    if (!I.values.length) { toast('ไม่พบข้อมูลในไฟล์', 'warn'); return; }
+    I.headerRow = guessHeaderRow(I.values);
+    I.map = autoMap(I.values[I.headerRow]);
+    step2();
+  }
+  function step2() {
+    const hdr = I.values[I.headerRow] || [];
+    const colOpt = (sel) => '<option value="">— ไม่ใช้ —</option>' + hdr.map((h, i) => '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>คอลัมน์ ' + (i + 1) + ': ' + esc(h || '(ว่าง)') + '</option>').join('');
+    $('#imStep2').innerHTML = '<div class="card" style="margin-top:16px"><h3>2. หัวตารางและการจับคู่คอลัมน์</h3><div class="sub">ระบบจับคู่ให้อัตโนมัติจากชื่อหัวตาราง กรุณาตรวจสอบ – ต้องมี ชื่อ+นามสกุล (หรือชื่อ–สกุลรวม) และ หมู่บ้าน/หมู่ที่</div>' +
+      '<div class="field" style="max-width:260px"><label>หัวตารางอยู่แถวที่</label><input type="number" id="imHdr" min="1" max="' + I.values.length + '" value="' + (I.headerRow + 1) + '"></div>' +
+      '<div class="grid g3">' + IMPORT_FIELDS.map((f) => '<div class="field"><label>' + esc(f[1]) + '</label><select data-map="' + f[0] + '">' + colOpt(I.map[f[0]]) + '</select></div>').join('') + '</div>' +
+      '<div class="row"><div class="field"><label>รอบอบรมที่จะเพิ่มรายชื่อเข้า (และนำเข้าคะแนน)</label><select id="imSess"><option value="">— ไม่เพิ่มเข้ารอบ (นำเข้าเฉพาะทะเบียน) —</option>' + sessionOptions(ss.sessions.filter((s) => s.status === 'ACTIVE'), defaultSessionId(ss.sessions)) + '</select></div>' +
+      '<div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" id="imScores"><span>นำเข้าคะแนนเดิมด้วย (Pre/Post/ปฏิบัติ) – ไม่ทับคะแนนที่มีอยู่</span></label></div></div>' +
+      '<div class="sub">ตัวอย่างข้อมูล 5 แถวแรกหลังหัวตาราง:</div><div class="table-wrap" style="margin-bottom:10px"><table class="tbl"><thead><tr>' + hdr.map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+      I.values.slice(I.headerRow + 1, I.headerRow + 6).map((r) => '<tr>' + hdr.map((h, i) => '<td>' + esc(r[i] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+      '<button class="btn primary" id="imPrev">' + ic('check', 18) + 'ตรวจสอบข้อมูล (ยังไม่บันทึก)</button></div>';
+    $('#imHdr').onchange = (e) => { I.headerRow = Math.max(0, Number(e.target.value) - 1); I.map = autoMap(I.values[I.headerRow] || []); step2(); };
+    $$('[data-map]').forEach((s) => s.onchange = () => { I.map[s.dataset.map] = s.value === '' ? undefined : Number(s.value); });
+    $('#imScores').checked = ['pre', 'post', 'practical'].some((k) => I.map[k] !== undefined);
+    $('#imPrev').onclick = preview;
+    $('#imStep3').innerHTML = '';
+  }
+  function buildRows() {
+    const m = I.map, out = [];
+    I.values.slice(I.headerRow + 1).forEach((r, k) => {
+      const o = { _row: I.headerRow + 2 + k };
+      IMPORT_FIELDS.forEach((f) => { if (m[f[0]] !== undefined) o[f[0]] = r[m[f[0]]] || ''; });
+      if (!(o.fullName || o.firstName || o.lastName)) return;
+      out.push(o);
+    });
+    return out;
+  }
+  async function preview() {
+    const m = I.map;
+    if (!(m.fullName !== undefined || (m.firstName !== undefined && m.lastName !== undefined))) { toast('กรุณาจับคู่คอลัมน์ "ชื่อ–สกุล" หรือ "ชื่อ" และ "นามสกุล"', 'warn'); return; }
+    if (!(m.villageMoo !== undefined || m.village !== undefined || m.moo !== undefined)) { toast('กรุณาจับคู่คอลัมน์หมู่บ้าน หรือ หมู่ที่', 'warn'); return; }
+    I.rows = buildRows();
+    if (!I.rows.length) { toast('ไม่พบแถวข้อมูลที่มีชื่อ', 'warn'); return; }
+    I.options = { sessionId: $('#imSess').value, importScores: $('#imScores').checked };
+    if (I.options.importScores && !I.options.sessionId) { toast('การนำเข้าคะแนนต้องเลือกรอบอบรม', 'warn'); return; }
+    try { I.preview = await withLoading(sapi('previewImport', { rows: I.rows, options: I.options }), 'กำลังตรวจสอบข้อมูล…'); } catch (e) { showErr(e); return; }
+    const p = I.preview, sm = p.summary;
+    const stB = { NEW: '<span class="badge b-pass">เพิ่มใหม่</span>', EXISTING: '<span class="badge b-info">มีในทะเบียนแล้ว</span>', ERROR: '<span class="badge b-fail">ผิดพลาด</span>', DUP_IN_FILE: '<span class="badge b-warn">ซ้ำในไฟล์</span>' };
+    $('#imStep3').innerHTML = '<div class="card" style="margin-top:16px"><h3>3. ตรวจสอบก่อนนำเข้า</h3><div class="row" style="margin:8px 0">' +
+      '<span class="badge b-mute">ทั้งหมด ' + sm.total + '</span><span class="badge b-pass">เพิ่มใหม่ ' + sm.new + '</span><span class="badge b-info">มีในทะเบียนแล้ว (ไม่แก้ไขข้อมูลเดิม) ' + sm.existing + '</span><span class="badge b-warn">ซ้ำในไฟล์ ' + sm.dupInFile + '</span><span class="badge b-fail">ผิดพลาด ' + sm.error + '</span><span class="badge b-ok">คะแนนที่จะนำเข้า ' + sm.scores + '</span></div>' +
+      '<div class="filters"><div class="field"><label>แสดง</label><select id="imF"><option value="">ทั้งหมด</option><option value="ERROR">เฉพาะผิดพลาด</option><option value="NEW">เฉพาะเพิ่มใหม่</option><option value="EXISTING">เฉพาะมีแล้ว</option><option value="DUP_IN_FILE">ซ้ำในไฟล์</option></select></div></div><div id="imPT"></div>' +
+      '<label class="check" style="margin-top:10px"><input type="checkbox" id="imOk"><span>ข้าพเจ้าตรวจสอบตัวอย่างแล้ว รายการที่ผิดพลาด/ซ้ำจะถูกข้าม และระบบจะไม่เขียนทับข้อมูลเดิม</span></label>' +
+      '<div class="row" style="margin-top:10px"><button class="btn primary lg" id="imGo" disabled>' + ic('import') + 'ยืนยันนำเข้า ' + (sm.new + sm.existing) + ' รายการ</button></div><div id="imRes"></div></div>';
+    const t = dataTable($('#imPT'), { columns: [{ key: 'row', label: 'แถวในไฟล์', type: 'num' }, { key: 'status', label: 'สถานะ', render: (r) => stB[r.status] || esc(r.status) },
+      { key: 'name', label: 'ชื่อ–สกุล', render: (r) => esc(((r.data && r.data.prefix) || '') + ((r.data && r.data.firstName) || '') + ' ' + ((r.data && r.data.lastName) || '')) + (r.existingCode ? '<div class="sub" style="margin:0">รหัสเดิม ' + esc(r.existingCode) + '</div>' : '') },
+      { key: 'village', label: 'หมู่บ้าน / หมู่', render: (r) => esc((r.data && r.data.village) || '') + ' / ' + esc((r.data && r.data.moo) || '') },
+      { key: 'scores', label: 'คะแนน', nosort: true, render: (r) => esc(Object.keys(r.scores || {}).map((k) => ({ pre: 'Pre', post: 'Post', practical: 'ปฏิบัติ' }[k]) + ' ' + r.scores[k]).join(', ')) },
+      { key: 'msg', label: 'รายละเอียด', nosort: true, render: (r) => r.errors.map((x) => '<div style="color:#9b1c1c">• ' + esc(x) + '</div>').join('') + r.warnings.map((x) => '<div style="color:#7a4b00">• ' + esc(x) + '</div>').join('') }],
+      rows: p.rows, filter: (r) => !$('#imF').value || r.status === $('#imF').value });
+    $('#imF').onchange = t.render;
+    $('#imOk').onchange = (e) => { $('#imGo').disabled = !e.target.checked || !(sm.new + sm.existing); };
+    $('#imGo').onclick = async () => {
+      const ok = await confirmBox('ยืนยันนำเข้าข้อมูล? ระบบจะสำรองชีตก่อน แล้วเพิ่มรายชื่อใหม่ ' + sm.new + ' รายการ' + (I.options.sessionId ? ' และลงทะเบียนเข้ารอบอบรม' : '') + (I.options.importScores ? ' พร้อมคะแนน ' + sm.scores + ' รายการ' : ''), { ok: 'นำเข้า' });
+      if (!ok) return;
+      try {
+        const r = await withLoading(sapi('importData', { rows: I.rows, options: I.options, confirm: true }), 'กำลังนำเข้าข้อมูล…');
+        $('#imRes').innerHTML = hint('<b>นำเข้าสำเร็จ</b> – เพิ่มใหม่ ' + r.created + ' · ใช้รายชื่อเดิม ' + r.linked + ' · ลงทะเบียนเข้ารอบ ' + r.enrolled + ' · คะแนน ' + r.scores + ' · ข้าม/ไม่สำเร็จ ' + r.skipped +
+          (r.backup && r.backup.length ? '<br>สำรองข้อมูลก่อนนำเข้าไว้ที่ชีต (ซ่อน): ' + r.backup.map(esc).join(', ') : '') + (r.errors.length ? '<br><b>รายการที่ไม่สำเร็จ:</b><br>' + r.errors.slice(0, 50).map((x) => 'แถว ' + x.row + ': ' + esc(x.message)).join('<br>') : ''));
+        $('#imGo').disabled = true; toast('นำเข้าข้อมูลเรียบร้อย'); S.sessionsCache = null;
+      } catch (e) { showErr(e); }
+    };
+  }
+}
+
+/* ---------- 12. จัดการผู้ใช้งาน ---------- */
+RENDER.users = async function () {
+  const l = await withLoading(sapi('listUsers'));
+  setView(pageHead('จัดการผู้ใช้งาน', 'บัญชีผู้ดูแลระบบ (ADMIN) และวิทยากร/ผู้ประเมิน (TRAINER) · อสม. ไม่ต้องมีบัญชี', '<button class="btn primary" id="uAdd">' + ic('plus', 18) + 'เพิ่มผู้ใช้</button>') +
+    hint('รหัสผ่านเก็บแบบ Salted Hash · บัญชีใหม่/รีเซ็ตรหัสผ่าน ผู้ใช้ต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก · ห้ามใช้บัญชีร่วมกัน') + '<div class="card"><div id="uT"></div></div>');
+  dataTable($('#uT'), { columns: [{ key: 'username', label: 'ชื่อผู้ใช้' }, { key: 'name', label: 'ชื่อที่แสดง' }, { key: 'roleLabel', label: 'บทบาท', render: (r) => '<span class="badge ' + (r.role === 'ADMIN' ? 'b-ok' : 'b-info') + '">' + esc(r.role) + '</span> ' + esc(r.roleLabel) },
+    { key: 'status', label: 'สถานะ', render: (r) => (r.status === 'ACTIVE' ? '<span class="badge b-pass">ใช้งาน</span>' : '<span class="badge b-mute">ปิดใช้งาน</span>') + (r.mustChange ? ' <span class="badge b-warn">รอเปลี่ยนรหัส</span>' : '') + (r.lockedUntil && new Date(r.lockedUntil) > new Date() ? ' <span class="badge b-fail">ถูกล็อก</span>' : '') },
+    { key: 'lastLogin', label: 'เข้าใช้ล่าสุด', type: 'date' },
+    { key: '_a', label: '', nosort: true, cls: 'nowrap', render: (r) => '<button class="btn sm" data-e="' + esc(r.id) + '">' + ic('edit', 16) + 'แก้ไข</button> <button class="btn sm" data-r="' + esc(r.id) + '">' + ic('key', 16) + 'รีเซ็ตรหัส</button>' + (r.lockedUntil && new Date(r.lockedUntil) > new Date() ? ' <button class="btn sm" data-u="' + esc(r.id) + '">ปลดล็อก</button>' : '') }],
+    rows: l, after: (c) => {
+      $$('[data-e]', c).forEach((b) => b.onclick = () => editUser(l.find((x) => x.id === b.dataset.e)));
+      $$('[data-r]', c).forEach((b) => b.onclick = () => resetPw(l.find((x) => x.id === b.dataset.r)));
+      $$('[data-u]', c).forEach((b) => b.onclick = async () => { try { await withLoading(sapi('resetUserPassword', { id: b.dataset.u, unlockOnly: true })); toast('ปลดล็อกแล้ว'); RENDER.users(); } catch (e) { showErr(e); } });
+    } });
+  $('#uAdd').onclick = () => editUser(null);
+};
+function editUser(u) {
+  const isNew = !u; u = u || { role: 'TRAINER', status: 'ACTIVE' };
+  openModal({ title: isNew ? 'เพิ่มผู้ใช้งาน' : 'แก้ไขผู้ใช้งาน', body: '<form id="euForm"><div class="field"><label>ชื่อผู้ใช้ (a-z 0-9 . _ -)</label><input type="text" name="username" autocapitalize="off" value="' + esc(u.username || '') + '"><div class="ferr"></div></div>' +
+    '<div class="field"><label>ชื่อที่แสดง (ใช้เป็นชื่อผู้ประเมิน)</label><input type="text" name="name" value="' + esc(u.name || '') + '"><div class="ferr"></div></div>' +
+    '<div class="row"><div class="field"><label>บทบาท</label><select name="role"><option value="TRAINER"' + (u.role === 'TRAINER' ? ' selected' : '') + '>TRAINER – วิทยากร/ผู้ประเมิน</option><option value="ADMIN"' + (u.role === 'ADMIN' ? ' selected' : '') + '>ADMIN – ผู้ดูแลระบบ</option></select><div class="ferr"></div></div>' +
+    '<div class="field"><label>สถานะ</label><select name="status"><option value="ACTIVE">ใช้งาน</option><option value="INACTIVE"' + (u.status === 'INACTIVE' ? ' selected' : '') + '>ปิดใช้งาน</option></select></div></div>' +
+    (isNew ? '<div class="field"><label>รหัสผ่านชั่วคราว</label><input type="text" name="password" autocomplete="off"><div class="help">อย่างน้อย 8 ตัว มีตัวอักษรและตัวเลข · แจ้งผู้ใช้โดยตรง ผู้ใช้ต้องเปลี่ยนเมื่อเข้าสู่ระบบ</div></div>' : '') + '<div id="euErr"></div></form>',
+    actions: [{ label: 'ยกเลิก' }, { label: 'บันทึก', cls: 'primary', icon: 'check', onClick: async (b) => {
+      const f = formData($('#euForm', b)); if (!isNew) f.id = u.id;
+      try { await withLoading(sapi('saveUser', f)); toast('บันทึกแล้ว'); b.remove(); RENDER.users(); }
+      catch (e) { if (!markFields($('#euForm', b), e)) $('#euErr', b).innerHTML = hint(esc(e.message), 'err'); }
+      return false; } }] });
+}
+function resetPw(u) {
+  openModal({ title: 'รีเซ็ตรหัสผ่าน: ' + u.username, size: 'sm', body: '<div class="field"><label>รหัสผ่านชั่วคราวใหม่</label><input type="text" id="rpw" autocomplete="off"><div class="help">ผู้ใช้ต้องเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งถัดไป</div></div><div id="rpwErr"></div>',
+    actions: [{ label: 'ยกเลิก' }, { label: 'รีเซ็ต', cls: 'primary', onClick: async (b) => {
+      try { await withLoading(sapi('resetUserPassword', { id: u.id, password: $('#rpw', b).value })); toast('รีเซ็ตรหัสผ่านแล้ว'); b.remove(); RENDER.users(); } catch (e) { $('#rpwErr', b).innerHTML = hint(esc(e.message), 'err'); }
+      return false; } }] });
+}
+
+/* ---------- 13. ตั้งค่าระบบ ---------- */
+RENDER.settings = async function (params) {
+  const d = await withLoading(sapi('getSettings'));
+  const tab = params.tab || 'general';
+  setView(pageHead('ตั้งค่าระบบ', 'ค่าการสอบ ความปลอดภัย หมู่บ้าน รายการประเมิน และการดูแลฐานข้อมูล') +
+    '<div class="tabs">' + [['general', 'ค่าตั้งค่า'], ['villages', 'หมู่บ้าน'], ['practical', 'รายการประเมินปฏิบัติ'], ['system', 'ฐานข้อมูล / สำรองข้อมูล'], ['audit', 'ประวัติการใช้งาน (Audit Log)']].map((t) => '<button class="tab' + (t[0] === tab ? ' on' : '') + '" data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</div><div id="stBody"></div>');
+  $$('.tab').forEach((t) => t.onclick = () => go('settings', { tab: t.dataset.tab }));
+  const B = $('#stBody');
+  if (tab === 'general') {
+    B.innerHTML = '<form class="card" id="stForm"><div class="grid g2">' + d.settings.map((s) => {
+      let inp;
+      if (s.type === 'B') inp = '<label class="switch"><input type="checkbox" name="' + s.key + '"' + (s.value ? ' checked' : '') + '><span>' + (s.value ? 'เปิด' : 'ปิด') + '</span></label>';
+      else if (s.type === 'E') inp = '<select name="' + s.key + '">' + s.options.map((o) => '<option' + (o === s.value ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+      else if (s.type === 'N') inp = '<input type="number" name="' + s.key + '" value="' + esc(s.value) + '" min="' + (s.min || 0) + '" max="' + (s.max || 9999) + '">';
+      else if (s.key === 'PDPA_NOTICE') inp = '<textarea name="' + s.key + '">' + esc(s.value) + '</textarea>';
+      else if (s.key === 'DEFAULT_QUESTION_VERSION') inp = '<select name="' + s.key + '">' + d.versions.map((v) => '<option' + (v.version === s.value ? ' selected' : '') + '>' + esc(v.version) + '</option>').join('') + '</select>';
+      else inp = '<input type="text" name="' + s.key + '" value="' + esc(s.value) + '">';
+      return '<div class="field"' + (s.key === 'PDPA_NOTICE' ? ' style="grid-column:1/-1"' : '') + '><label>' + esc(s.description) + '</label>' + inp + '<div class="help">' + s.key + '</div><div class="ferr"></div></div>';
+    }).join('') + '</div><button class="btn primary lg" type="submit">' + ic('check') + 'บันทึกค่าตั้งค่า</button></form>';
+    $$('#stForm .switch input').forEach((i) => i.onchange = () => { i.nextElementSibling.textContent = i.checked ? 'เปิด' : 'ปิด'; });
+    $('#stForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const f = formData($('#stForm'));
+      try { const r = await withLoading(sapi('saveSettings', f)); toast('บันทึกแล้ว (' + r.changed + ' รายการ)'); S.config = await api('getPublicConfig'); } catch (e) { if (!markFields($('#stForm'), e)) showErr(e); else toast(e.message, 'warn'); }
+    };
+  } else if (tab === 'villages') {
+    B.innerHTML = hint('รายการนี้แสดงให้ อสม. เลือกตอนเริ่มทำแบบทดสอบ กรุณาแก้ชื่อหมู่บ้านให้ตรงกับพื้นที่จริง (ระบบตั้งต้นไว้ "หมู่ที่ 1–12")') + '<div class="card"><div class="row" style="margin-bottom:10px"><button class="btn primary" id="vAdd">' + ic('plus', 18) + 'เพิ่มหมู่บ้าน</button></div><div id="vT"></div></div>';
+    dataTable($('#vT'), { columns: [{ key: 'moo', label: 'หมู่ที่', type: 'num' }, { key: 'name', label: 'ชื่อหมู่บ้าน' }, { key: 'status', label: 'สถานะ', render: (r) => r.status === 'ACTIVE' ? '<span class="badge b-pass">ใช้งาน</span>' : '<span class="badge b-mute">ปิด</span>' },
+      { key: '_a', label: '', nosort: true, render: (r) => '<button class="btn sm" data-v="' + esc(r.id) + '">' + ic('edit', 16) + 'แก้ไข</button>' }], rows: d.villages, sort: 'moo',
+      after: (c) => $$('[data-v]', c).forEach((b) => b.onclick = () => editVillage(d.villages.find((x) => x.id === b.dataset.v))) });
+    $('#vAdd').onclick = () => editVillage(null);
+  } else if (tab === 'practical') {
+    const it = await withLoading(sapi('getPracticalItems'));
+    B.innerHTML = hint('แก้ไขข้อความรายการประเมินได้ ผลประเมินที่บันทึกไปแล้วเก็บข้อความรายการ ณ เวลาประเมินไว้ จึงไม่เปลี่ยนตาม · คะแนนรายการละ 1 คะแนน เกณฑ์ผ่านกำหนดที่แท็บ "ค่าตั้งค่า"') +
+      '<div class="card"><div id="piList">' + it.items.map((x) => '<div class="prac-item"><div class="no">' + x.no + '</div><input type="text" class="pi" data-id="' + esc(x.id) + '" value="' + esc(x.text) + '"><button class="btn sm danger" data-del>' + ic('trash', 16) + '</button></div>').join('') + '</div>' +
+      '<div class="row"><button class="btn" id="piAdd">' + ic('plus', 18) + 'เพิ่มรายการ</button><button class="btn primary" id="piSave">' + ic('check', 18) + 'บันทึกรายการประเมิน</button></div></div>';
+    const bindDel = () => $$('[data-del]').forEach((b) => b.onclick = () => { b.closest('.prac-item').remove(); renum(); });
+    const renum = () => $$('#piList .prac-item .no').forEach((n, i) => { n.textContent = i + 1; });
+    bindDel();
+    $('#piAdd').onclick = () => { const dv = document.createElement('div'); dv.className = 'prac-item'; dv.innerHTML = '<div class="no"></div><input type="text" class="pi" data-id="" value=""><button class="btn sm danger" data-del>' + ic('trash', 16) + '</button>'; $('#piList').appendChild(dv); renum(); bindDel(); $('input', dv).focus(); };
+    $('#piSave').onclick = async () => {
+      const items = $$('#piList .pi').map((i) => ({ id: i.dataset.id, text: i.value.trim() }));
+      const ok = await confirmBox('บันทึกรายการประเมิน ' + items.length + ' รายการ? (คะแนนเต็มจะเท่ากับ ' + items.length + ')');
+      if (!ok) return;
+      try { await withLoading(sapi('savePracticalItems', { items: items })); toast('บันทึกแล้ว'); go('settings', { tab: 'practical' }); } catch (e) { showErr(e); }
+    };
+  } else if (tab === 'system') {
+    B.innerHTML = '<div class="grid g2"><div class="card"><h3>ลิงก์ระบบ</h3><dl class="kv"><dt>Web App (ให้ อสม. เปิด)</dt><dd><span class="code">' + esc(d.webAppUrl || 'ยังไม่ได้ Deploy') + '</span></dd><dt>Google Sheets ฐานข้อมูล</dt><dd><a href="' + esc(d.spreadsheetUrl) + '" target="_blank" rel="noopener">เปิดไฟล์ฐานข้อมูล</a></dd><dt>เวอร์ชันระบบ</dt><dd>' + esc(d.appVersion) + '</dd></dl></div>' +
+      '<div class="card"><h3>สำรองข้อมูล</h3><div class="sub">ควรสำรองก่อนวันอบรมและหลังสรุปผล</div><div class="row"><button class="btn primary" id="bkFull">' + ic('db', 18) + 'สำรองทั้งไฟล์ (Google Drive)</button><button class="btn" id="bkSheets">สำรองชีตหลักในไฟล์</button></div><div id="bkRes"></div></div>' +
+      '<div class="card"><h3>ตรวจสอบโครงสร้างฐานข้อมูล</h3><div class="sub">ตรวจชีต คอลัมน์ Primary Key ความสัมพันธ์ (Foreign Key) และข้อมูลซ้ำ</div><div class="row"><button class="btn" id="chk">' + ic('shield', 18) + 'ตรวจสอบ</button><button class="btn" id="setup">' + ic('refresh', 18) + 'เรียก setupSheet (เพิ่มชีต/คอลัมน์ที่ขาด)</button></div><div id="chkRes"></div></div></div>';
+    $('#bkFull').onclick = async () => { try { const r = await withLoading(sapi('backupData', { mode: 'FULL' }), 'กำลังสำรองข้อมูล…'); $('#bkRes').innerHTML = hint('สำรองแล้ว: <a target="_blank" rel="noopener" href="' + esc(r.url) + '">' + esc(r.name) + '</a>'); } catch (e) { showErr(e); } };
+    $('#bkSheets').onclick = async () => { try { const r = await withLoading(sapi('backupData', { mode: 'SHEETS' }), 'กำลังสำรองข้อมูล…'); $('#bkRes').innerHTML = hint('สำรองชีต (ซ่อนไว้ในไฟล์): ' + r.sheets.map(esc).join(', ')); } catch (e) { showErr(e); } };
+    $('#chk').onclick = async () => {
+      try {
+        const r = await withLoading(sapi('checkIntegrity'));
+        $('#chkRes').innerHTML = (r.issues.length ? hint('พบประเด็น ' + r.issues.length + ' รายการ:<br>' + r.issues.map(esc).join('<br>'), 'warn') : hint('โครงสร้างและความสัมพันธ์ข้อมูลถูกต้อง ไม่พบปัญหา')) +
+          miniTable(['ชีต', 'แถว', 'สถานะ'], r.sheets.map((s) => [s.sheet, s.rows, s.status + (s.missing && s.missing.length ? ' (ขาด ' + s.missing.join(', ') + ')' : '')]));
+      } catch (e) { showErr(e); }
+    };
+    $('#setup').onclick = async () => {
+      if (!(await confirmBox('เรียก setupSheet? ระบบจะเพิ่มเฉพาะชีต/คอลัมน์ที่ขาด และค่าตั้งต้นที่ยังไม่มี ไม่ลบหรือเขียนทับข้อมูลเดิม'))) return;
+      try { const r = await withLoading(api('setupSheet', S.token)); $('#chkRes').innerHTML = hint(esc(r.message)) + miniTable(['ชีต', 'สถานะ', 'รายละเอียด'], r.report.map((x) => [x.sheet, x.status, x.message])); } catch (e) { showErr(e); }
+    };
+  } else if (tab === 'audit') {
+    B.innerHTML = '<div class="card"><div class="filters"><div class="field grow"><label>ค้นหา (ผู้ใช้ / การกระทำ / รายละเอียด)</label><input type="search" id="auQ"></div><button class="btn" id="auGo">' + ic('refresh', 18) + 'ค้นหา</button></div><div id="auT"></div></div>';
+    const load = async () => {
+      const l = await withLoading(sapi('getAuditLog', { q: $('#auQ').value, limit: 500 }));
+      dataTable($('#auT'), { columns: [{ key: 'time', label: 'เวลา', type: 'date', cls: 'nowrap' }, { key: 'user', label: 'ผู้ใช้' }, { key: 'action', label: 'การกระทำ' }, { key: 'entity', label: 'ข้อมูล' }, { key: 'entityId', label: 'รหัส' },
+        { key: 'result', label: 'ผล', render: (r) => r.result === 'SUCCESS' ? '<span class="badge b-pass">สำเร็จ</span>' : '<span class="badge b-fail">' + esc(r.result) + '</span>' }, { key: 'detail', label: 'รายละเอียด', render: (r) => '<span style="font-size:.8rem;word-break:break-all">' + esc(String(r.detail).slice(0, 220)) + '</span>' }], rows: l });
+    };
+    $('#auGo').onclick = load; $('#auQ').onkeydown = (e) => { if (e.key === 'Enter') load(); };
+    load();
+  }
+};
+function editVillage(v) {
+  const isNew = !v; v = v || { status: 'ACTIVE' };
+  openModal({ title: isNew ? 'เพิ่มหมู่บ้าน' : 'แก้ไขหมู่บ้าน', size: 'sm', body: '<form id="evForm"><div class="field"><label>หมู่ที่</label><input type="number" name="moo" min="1" max="99" value="' + esc(v.moo || '') + '"><div class="ferr"></div></div><div class="field"><label>ชื่อหมู่บ้าน</label><input type="text" name="name" maxlength="100" value="' + esc(v.name || '') + '" placeholder="เช่น บ้านบึงเนียม"><div class="ferr"></div></div><div class="field"><label>สถานะ</label><select name="status"><option value="ACTIVE">ใช้งาน</option><option value="INACTIVE"' + (v.status === 'INACTIVE' ? ' selected' : '') + '>ปิด (ไม่แสดงให้เลือก)</option></select></div></form>',
+    actions: [{ label: 'ยกเลิก' }, { label: 'บันทึก', cls: 'primary', onClick: async (b) => {
+      const f = formData($('#evForm', b)); if (!isNew) f.id = v.id;
+      try { await withLoading(sapi('saveVillage', f)); toast('บันทึกแล้ว'); b.remove(); S.config = await api('getPublicConfig'); go('settings', { tab: 'villages' }); } catch (e) { if (!markFields($('#evForm', b), e)) showErr(e); else toast(e.message, 'warn'); }
+      return false; } }] });
+}
+
+/* =====================================================================
+ * เริ่มต้นระบบ
+ * ===================================================================== */
+async function init() {
+  $('#menuBtn').innerHTML = ic('menu');
+  $('#menuBtn').onclick = () => document.body.classList.toggle('nav-open');
+  $('#scrim').onclick = closeNav;
+  $('#brandHome').onclick = () => go('dashboard');
+  ['click', 'keydown'].forEach((ev) => document.addEventListener(ev, () => { if (S.token) touchIdleThrottled(); }, { passive: true }));
+  window.addEventListener('beforeunload', (e) => { if (S.exam && S.exam.phase === 'taking') { e.preventDefault(); e.returnValue = ''; } });
+  if (!hasGas() && !hasHttpApi()) {
+    const url = APP_CONFIG.GAS_WEB_APP_URL;
+    $('#sidebar').innerHTML = '';
+    setView('<div class="card blocker">' + hint('<b>หน้านี้ต้องเปิดผ่าน Google Apps Script Web App</b><br>ไฟล์ index.html ใช้ google.script.run ติดต่อฐานข้อมูล Google Sheets จึงไม่สามารถเปิดจากไฟล์ในเครื่องโดยตรงได้' + (url ? '<br><br><a class="btn primary" href="' + esc(url) + '">เปิดระบบ</a>' : '<br>กรุณาดูขั้นตอน Deploy ในไฟล์ README.md'), 'warn') + '</div>');
+    return;
+  }
+  loading(true, 'กำลังเชื่อมต่อระบบ…');
+  try { S.config = await api('getPublicConfig'); }
+  catch (e) { loading(false); setView('<div class="card blocker">' + hint(esc(e.message), 'err') + '<button class="btn primary" onclick="location.reload()">ลองใหม่</button></div>'); return; }
+  loading(false);
+  if (!S.config.installed) {
+    renderNav();
+    setView('<div class="card blocker"><h2>ระบบยังไม่ได้ติดตั้งฐานข้อมูล</h2>' + hint('ผู้ดูแลระบบกรุณาเปิด Google Sheets → ส่วนขยาย → Apps Script → เลือกฟังก์ชัน <b>setupSheet</b> → กด Run (อนุญาตสิทธิ์ตามที่ระบบขอ) แล้วรีเฟรชหน้านี้ หรือใช้เมนู "BN Training → ติดตั้ง" ใน Google Sheets', 'warn') + '<button class="btn primary" onclick="location.reload()">รีเฟรช</button></div>');
+    return;
+  }
+  if (S.token) {
+    try { const v = await api('validateSession', S.token); S.user = v.user; startIdle(v.timeoutMinutes); refreshPending(); }
+    catch (e) { S.token = ''; sessionStorage.removeItem('bn_staff_token'); }
+  }
+  const draft = loadDraft();
+  if (draft) { go('exam', {}); return; }
+  if (S.user && S.user.mustChange) { go('password'); return; }
+  go('dashboard');
+}
+let idleT = 0;
+function touchIdleThrottled() { const n = Date.now(); if (n - idleT > 30000) { idleT = n; touchIdle(); } }
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
