@@ -227,6 +227,28 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
 .score-ring b{font-size:2.6rem;color:var(--dark);line-height:1}
 .score-ring span{color:var(--ink-2)}
 .pill-big{display:inline-block;padding:6px 18px;border-radius:999px;font-weight:700;font-size:1.05rem;margin:4px}
+/* ---------- Satisfaction survey ---------- */
+.sv-item{margin-bottom:12px;padding:16px;scroll-margin-top:calc(var(--top) + 90px)}
+.sv-item.invalid{border-color:var(--red);background:#fff8f8}
+.sv-item .ferr{display:none;font-size:.84rem;color:#b91c1c;margin-top:6px}
+.sv-item.invalid .ferr{display:block}
+.sv-q{display:flex;gap:12px;align-items:flex-start;font-weight:600;color:var(--dark);font-size:1.05rem;margin-bottom:12px}
+.sv-no{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--mint);color:var(--dark);font-weight:700}
+.sv-item.done .sv-no{background:var(--fresh);color:#fff}
+.sv-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sv-opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:66px;padding:8px 4px;border:2px solid #cfe2d9;border-radius:14px;
+  background:#fff;cursor:pointer;font-size:.8rem;color:var(--ink-2);line-height:1.25;text-align:center;transition:.12s}
+.sv-opt b{font-size:1.35rem;color:var(--dark);line-height:1.1}
+.sv-opt:hover{border-color:var(--fresh);background:#f6fdf9}
+.sv-opt.sel{border-color:var(--emerald);background:var(--emerald);color:#fff;box-shadow:0 0 0 3px rgba(16,185,129,.2)}
+.sv-opt.sel b{color:#fff}
+.sv-count{font-size:.8rem;color:var(--ink-3);text-align:right}
+.sec-title{display:flex;align-items:center;gap:10px;margin:26px 0 12px;padding-top:16px;border-top:2px dashed var(--line)}
+.sec-title h2{font-size:1.12rem;letter-spacing:.3px}
+.sec-title .badge{margin-left:auto}
+.kpi .val.txt{font-size:1.45rem}
+.sugg-list{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+.sugg-list li{padding:10px 12px;border:1px solid var(--line-2);border-left:4px solid var(--fresh);border-radius:10px;margin-bottom:8px;background:#fbfefc;white-space:pre-wrap;word-break:break-word;font-size:.92rem}
 /* ---------- Tabs ---------- */
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:16px}
 .tab{border:0;background:transparent;padding:10px 14px;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2);font-weight:500}
@@ -273,6 +295,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
   .kpi .val{font-size:1.5rem}
   .q-text{font-size:1.14rem}
   .q-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .sv-item{padding:14px 12px}
+  .sv-q{font-size:1rem}
+  .sv-scale{gap:5px}
+  .sv-opt{min-height:60px;font-size:.68rem;padding:6px 2px;border-radius:12px}
+  .sv-opt b{font-size:1.2rem}
   .kv{grid-template-columns:1fr}
   .page-head h1{font-size:1.25rem}
   .page-head .tools{margin-left:0;width:100%}
@@ -379,7 +406,9 @@ const ICONS = {
   list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/>',
-  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  smile: '<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'
 };
 const ic = (n, s) => '<svg width="' + (s || 20) + '" height="' + (s || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
 
@@ -568,7 +597,7 @@ function exportFile(rep, format, baseName) {
     const wb = XLSX.utils.book_new();
     let aoa = head.slice();
     rep.tables.forEach((t, i) => { aoa = aoa.concat(tableToAoa(t)); if (i < rep.tables.length - 1) aoa.push([]); });
-    if (rep.tables[0] && rep.tables[0].legend) { aoa.push([]); rep.tables[0].legend.forEach((l) => aoa.push([l])); }
+    rep.tables.forEach((t) => { if (t.legend) { aoa.push([]); t.legend.forEach((l) => aoa.push([l])); } });
     const ws = XLSX.utils.aoa_to_sheet(aoa);
     ws['!cols'] = (rep.tables[0] ? rep.tables[0].columns : []).map((c) => ({ wch: Math.max(8, Math.min(40, c.label.length + 6)) }));
     XLSX.utils.book_append_sheet(wb, ws, 'รายงาน');
@@ -631,6 +660,7 @@ const VIEWS = {
   dashboard: { label: 'Dashboard', icon: 'dash', group: 'main' },
   examPre: { label: 'ทำแบบทดสอบก่อนเรียน', icon: 'pre', group: 'main', go: () => go('exam', { prefer: 'PRE' }) },
   examPost: { label: 'ทำแบบทดสอบหลังเรียน', icon: 'post', group: 'main', go: () => go('exam', { prefer: 'POST' }) },
+  survey: { label: 'ประเมินความพึงพอใจ', icon: 'smile', group: 'main', go: () => go('exam', { prefer: 'SAT' }) },
   participants: { label: 'ทะเบียนผู้เข้าอบรม', icon: 'users', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
   sessions: { label: 'รอบอบรม / เปิด-ปิดสอบ', icon: 'cal', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
   practical: { label: 'ประเมินภาคปฏิบัติ', icon: 'hand', group: 'staff', roles: ['ADMIN', 'TRAINER'] },
@@ -651,7 +681,7 @@ function renderNav() {
     if (!items.length) return;
     h += '<div class="nav-group">' + groups[g] + '</div>';
     items.forEach((k) => {
-      const active = S.view === k || (S.view === 'exam' && ((k === 'examPre' && S.params.prefer === 'PRE') || (k === 'examPost' && S.params.prefer === 'POST')));
+      const active = S.view === k || (S.view === 'exam' && ((k === 'examPre' && S.params.prefer === 'PRE') || (k === 'examPost' && S.params.prefer === 'POST') || (k === 'survey' && S.params.prefer === 'SAT')));
       h += '<button class="nav-item' + (active ? ' active' : '') + '" data-nav="' + k + '">' + ic(VIEWS[k].icon) + '<span>' + esc(VIEWS[k].label) + '</span>' + (k === 'reattempts' && S.pendingReq ? '<span class="nav-badge">' + S.pendingReq + '</span>' : '') + '</button>';
     });
   });
@@ -678,6 +708,11 @@ async function go(view, params) {
   if (S.exam && S.exam.phase === 'taking' && view !== 'exam') {
     const okLeave = await confirmBox('กำลังทำแบบทดสอบอยู่ หากออกจากหน้านี้ คำตอบยังถูกเก็บไว้ในเครื่องนี้ และกลับมาทำต่อได้ภายในเวลาที่กำหนด ต้องการออกหรือไม่?', { ok: 'ออกจากหน้าทำข้อสอบ' });
     if (!okLeave) return;
+  }
+  if (S.exam && S.exam.phase === 'survey' && S.exam.survey && Object.keys(S.exam.survey.answers).length) {
+    const okLeave = await confirmBox('ยังไม่ได้ส่งแบบประเมินความพึงพอใจ หากออกจากหน้านี้ คำตอบที่เลือกไว้จะหายไป ต้องการออกหรือไม่?', { ok: 'ออกจากแบบประเมิน' });
+    if (!okLeave) return;
+    S.exam.survey = null;
   }
   if (VIEWS[view] && VIEWS[view].roles && !S.user) { openLogin(() => go(view, params)); return; }
   if (VIEWS[view] && !canSee(view)) { toast('บัญชีของท่านไม่มีสิทธิ์ใช้งานเมนูนี้', 'err'); return; }
@@ -770,12 +805,13 @@ RENDER.dashboard = async function () {
   const st = S.config.settings || {};
   setView(
     '<div class="hero"><div class="hero-main"><h2>' + esc(st.PROJECT_NAME || 'โครงการอบรม อสม.') + '</h2><p>' + esc(st.ORG_NAME || '') + ' · ' + esc(st.AREA_NAME || '') + '<br>อสม. เริ่มทำแบบทดสอบได้ทันที เพียงกรอกชื่อ–นามสกุล และเลือกหมู่บ้าน ไม่ต้องใช้รหัสผ่าน</p>' +
-    '<div class="row"><button class="btn lg white" id="hPre">' + ic('pre') + 'เริ่มทำแบบทดสอบก่อนเรียน</button><button class="btn lg glass" id="hPost">' + ic('post') + 'แบบทดสอบหลังเรียน</button></div></div>' +
+    '<div class="row"><button class="btn lg white" id="hPre">' + ic('pre') + 'เริ่มทำแบบทดสอบก่อนเรียน</button><button class="btn lg glass" id="hPost">' + ic('post') + 'แบบทดสอบหลังเรียน</button><button class="btn lg glass" id="hSat">' + ic('smile') + 'ประเมินความพึงพอใจ</button></div></div>' +
     '<div class="card hero-side"><div class="field" style="margin:0"><label for="dashSel">รอบอบรมที่แสดง</label><select id="dashSel"><option>กำลังโหลด…</option></select></div><div class="sub" id="dashSessInfo" style="margin-top:8px"></div>' +
     '<div class="row" style="margin-top:4px"><button class="btn sm" id="dashRefresh">' + ic('refresh', 16) + 'อัปเดตข้อมูล</button></div></div></div>' +
     '<div id="dashBody"><div class="kpis">' + Array(8).fill('<div class="skeleton" style="height:96px"></div>').join('') + '</div></div>');
   $('#hPre').onclick = () => go('exam', { prefer: 'PRE' });
   $('#hPost').onclick = () => go('exam', { prefer: 'POST' });
+  $('#hSat').onclick = () => go('exam', { prefer: 'SAT' });
   $('#dashRefresh').onclick = () => loadDash();
   $('#dashSel').onchange = (e) => { S.dashSession = e.target.value; loadDash(); };
   await loadDash();
@@ -783,6 +819,10 @@ RENDER.dashboard = async function () {
 async function loadDash() {
   let d;
   try { d = await api('getDashboardData', S.dashSession || ''); } catch (e) { $('#dashBody').innerHTML = hint(esc(e.message), 'err'); return; }
+  // ความพึงพอใจ: สาธารณะเห็นเฉพาะค่ารวม / เจ้าหน้าที่ที่เข้าสู่ระบบเห็นข้อเสนอแนะ (ไม่ระบุชื่อ)
+  let sat = d.satisfaction || { installed: false };
+  if (S.user && d.session && sat.installed) { try { sat = await sapi('getSatisfactionReport', { sessionId: d.session.id }); sat.staff = true; } catch (e) { } }
+  if (!$('#dashBody')) return;
   destroyCharts();
   const sel = $('#dashSel');
   if (sel) {
@@ -818,10 +858,24 @@ async function loadDash() {
     chartCard('cProg', 'ความก้าวหน้าการทำแบบทดสอบและการประเมิน', 'ทำแล้ว / ยังไม่ทำ (คน)', miniTable(['รายการ', 'ทำแล้ว', 'ยังไม่ทำ'], [['Pre-test', k.preDone, k.preNotDone], ['Post-test', k.postDone, k.postNotDone], ['ภาคปฏิบัติ', k.practicalDone, Math.max(0, k.total - k.practicalDone)]])) +
     chartCard('cCat', 'ผลตามหมวดความรู้ (ร้อยละตอบถูก)', 'เฉพาะการสอบออนไลน์/กระดาษที่มีคำตอบรายข้อ', cat.length ? miniTable(['หมวด', 'ก่อนเรียน %', 'หลังเรียน %'], cat.map((c) => [c.no + '. ' + c.name, c.prePct === null ? '-' : c.prePct, c.postPct === null ? '-' : c.postPct])) : '<div class="empty">ยังไม่มีข้อมูล</div>', true) +
     chartCard('cPrac', 'คะแนนภาคปฏิบัติรายทักษะ', 'ร้อยละผู้ทำได้ในแต่ละรายการ · ผ่าน ' + k.practicalPass + ' / ไม่ผ่าน ' + (k.practicalFail || 0) + ' คน', pi.length ? miniTable(['รายการ', 'ทำได้ (คน)', 'ร้อยละ'], pi.map((p) => [p.no + '. ' + p.text, p.pass + '/' + p.n, p.pct])) : '<div class="empty">ยังไม่มีข้อมูล</div>', true) +
-    '</div><p class="sub" style="margin-top:12px">ข้อมูลภาพรวมนี้ไม่แสดงชื่อหรือคะแนนรายบุคคล · ปรับปรุงเมื่อ ' + esc(fmtDate(d.generatedAt)) + (window.Chart ? '' : ' · ไม่สามารถโหลดกราฟได้ จึงแสดงเป็นตาราง') + '</p>';
+    '</div>' + satSectionHtml(sat) + '<p class="sub" style="margin-top:12px">ข้อมูลภาพรวมนี้ไม่แสดงชื่อหรือคะแนนรายบุคคล · ปรับปรุงเมื่อ ' + esc(fmtDate(d.generatedAt)) + (window.Chart ? '' : ' · ไม่สามารถโหลดกราฟได้ จึงแสดงเป็นตาราง') + '</p>';
   $('#dashBody').innerHTML = h;
   $$('[data-tgl]').forEach((b) => b.onclick = () => { const id = b.dataset.tgl; $('#box_' + id).hidden = !$('#box_' + id).hidden; $('#tbl_' + id).hidden = !$('#tbl_' + id).hidden; });
+  const sl = $('#satLogin'); if (sl) sl.onclick = () => openLogin(() => go('dashboard'));
+  const sr = $('#satReport'); if (sr) sr.onclick = () => { S.repType = 'SATISFACTION'; S.repSession = d.session ? d.session.id : ''; go('reports'); };
   if (!window.Chart) return;
+  if (sat.installed) {
+    const si = sat.items || [];
+    if (si.length && sat.n) {
+      const b0 = chartBase();
+      makeChart('cSat', { type: 'bar', data: { labels: si.map((x) => 'ข้อ ' + x.no), datasets: [{ label: 'ค่าเฉลี่ย', data: si.map((x) => x.mean), backgroundColor: C.post, borderRadius: 4, maxBarThickness: 26 }] },
+        options: chartBase({ indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => si[it[0].dataIndex].no + '. ' + si[it[0].dataIndex].text, label: (it) => 'ค่าเฉลี่ย ' + fmtN(it.raw, 2) + ' (' + si[it.dataIndex].level + ') · ผู้ตอบ ' + si[it.dataIndex].n + ' คน' } } },
+          scales: { x: Object.assign({}, b0.scales.x, { min: 0, max: 5, ticks: Object.assign({}, b0.scales.x.ticks, { stepSize: 1 }), title: { display: true, text: 'ค่าเฉลี่ย (1–5)', color: C.tick } }), y: b0.scales.y } }) });
+    } else {
+      const b = $('#box_cSat');
+      if (b) b.innerHTML = '<div class="empty" style="height:100%;display:grid;place-content:center">' + ic('info', 28) + '<div>' + esc(sat.suppressed ? 'จะแสดงเมื่อมีผู้ตอบอย่างน้อย ' + sat.minPublic + ' คน' : 'ยังไม่มีผู้ตอบแบบประเมิน') + '</div></div>';
+    }
+  }
   const noData = (id, msg) => { const b = $('#box_' + id); if (b) { b.innerHTML = '<div class="empty" style="height:100%;display:grid;place-content:center">' + ic('info', 28) + '<div>' + esc(msg) + '</div></div>'; } };
   const skip = {};
   if (!k.preDone && !k.postDone) ['cAvg', 'cHist', 'cLevel', 'cCat'].forEach((id) => { skip[id] = 1; noData(id, 'ยังไม่มีผลแบบทดสอบ'); });
@@ -847,10 +901,46 @@ async function loadDash() {
     options: chartBase({ indexAxis: 'y', plugins: { legend: { display: false }, tooltip: { callbacks: { title: (it) => pi[it[0].dataIndex].no + '. ' + pi[it[0].dataIndex].text, label: (it) => 'ทำได้ ' + pi[it.dataIndex].pass + '/' + pi[it.dataIndex].n + ' คน (' + it.raw + '%)' } } }, scales: { x: Object.assign({}, base.scales.x, { max: 100, beginAtZero: true }), y: base.scales.y } }) });
 }
 
+/** ส่วน SATISFACTION OVERVIEW บน Dashboard – ตัวเลขทั้งหมดมาจากชีต Satisfaction_Results ผ่าน Backend */
+function satSectionHtml(x) {
+  let h = '<div class="sec-title">' + ic('smile', 22) + '<h2>SATISFACTION OVERVIEW · ความพึงพอใจต่อการอบรม</h2>' +
+    (x.staff ? '<span class="badge b-info">มุมมองเจ้าหน้าที่</span>' : '<span class="badge b-ok">ข้อมูลรวม ไม่ระบุตัวตน</span>') + '</div>';
+  if (!x.installed) return h + hint(esc(x.message || 'ยังไม่ได้ติดตั้งระบบแบบประเมินความพึงพอใจ'), 'warn');
+  const kp = (cls, label, val, unit, foot, txt) => '<div class="kpi ' + cls + '"><div class="lbl">' + esc(label) + '</div><div class="val' + (txt ? ' txt' : '') + '">' + val + (unit ? ' <small>' + esc(unit) + '</small>' : '') + '</div><div class="foot">' + (foot || '&nbsp;') + '</div></div>';
+  const hide = x.suppressed || !x.n;
+  const wait = x.suppressed ? 'แสดงเมื่อมีผู้ตอบ ≥ ' + x.minPublic + ' คน' : 'ยังไม่มีผู้ตอบ';
+  if (!x.n) h += hint('ยังไม่มีผู้ตอบแบบประเมินความพึงพอใจในรอบอบรมนี้ – ผู้เข้าอบรมทำแบบประเมินได้ที่เมนู <b>ประเมินความพึงพอใจ</b> (ไม่ต้องเข้าสู่ระบบ)', 'warn');
+  else if (x.suppressed) h += hint('มีผู้ตอบ ' + fmtN(x.n) + ' คน ระบบจะแสดงค่าเฉลี่ยและผลรายข้อเมื่อมีผู้ตอบอย่างน้อย ' + fmtN(x.minPublic) + ' คน เพื่อไม่ให้ย้อนรู้คำตอบรายบุคคลได้');
+  h += '<div class="kpis">' +
+    kp('k-dark', 'ผู้ตอบแบบประเมิน', fmtN(x.n), 'คน', 'จากผู้เข้าอบรม ' + fmtN(x.enrolled) + ' คน') +
+    kp('', 'อัตราการตอบแบบประเมิน', x.responseRate === null || x.responseRate === undefined ? '-' : fmtN(x.responseRate, 1), '%', 'ผู้ตอบ ÷ ผู้เข้าอบรมในรอบนี้') +
+    kp('k-dark', 'ค่าเฉลี่ยความพึงพอใจ', hide ? '-' : fmtN(x.overallMean, 2), '/ 5.00', hide ? wait : 'คะแนนรวมเฉลี่ย ' + fmtN(x.totalAvg, 2) + ' / ' + x.maxTotal) +
+    kp('', 'ระดับความพึงพอใจ', hide ? '-' : esc(x.overallLevel), '', hide ? wait : 'S.D. ' + fmtN(x.overallSd, 2) + ' · เกณฑ์ 5 ระดับ', true) +
+    kp('k-orange', 'พึงพอใจระดับมาก–มากที่สุด', hide ? '-' : fmtN(x.satisfiedPct, 1), '%', hide ? wait : fmtN(x.satisfiedN) + ' คน (ค่าเฉลี่ยรายบุคคล ≥ 3.51)') + '</div>';
+  if (!hide && x.summaryText && x.summaryText.length) h += '<div class="card" style="margin-bottom:16px"><h3>สรุปผลความพึงพอใจ</h3><ul class="summary-list">' + x.summaryText.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
+  const items = x.items || [];
+  let sug;
+  if (x.staff) {
+    const list = x.suggestions || [];
+    sug = list.length ? '<ul class="sugg-list">' + list.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '<div class="empty">' + ic('chat', 28) + '<div>ยังไม่มีข้อเสนอแนะ</div></div>';
+    sug += '<div class="row" style="margin-top:10px"><button class="btn sm" id="satReport">' + ic('report', 16) + 'ดูรายงาน / พิมพ์ / ส่งออก</button></div>';
+  } else {
+    sug = hint('ข้อเสนอแนะแสดงเฉพาะเจ้าหน้าที่ที่เข้าสู่ระบบ เพื่อปกป้องความเป็นส่วนตัวของผู้ตอบ' + (x.suggestionCount ? ' (ขณะนี้มี ' + fmtN(x.suggestionCount) + ' รายการ)' : '')) +
+      '<button class="btn sm" id="satLogin">' + ic('login', 16) + 'เข้าสู่ระบบเจ้าหน้าที่</button>';
+  }
+  h += '<div class="grid g2">' +
+    chartCard('cSat', 'ค่าเฉลี่ยความพึงพอใจรายข้อ (10 ข้อ)', 'มาตราส่วน 5 ระดับ: 5 = มากที่สุด … 1 = น้อยที่สุด · ผู้ตอบ ' + fmtN(x.n) + ' คน',
+      items.length ? miniTable(['ข้อ', 'ค่าเฉลี่ย', 'ระดับ'], items.map((it) => [it.no + '. ' + it.text, fmtN(it.mean, 2), it.level])) : '<div class="empty">' + esc(wait) + '</div>', true) +
+    '<div class="card"><div class="chart-head"><div><h3>ข้อเสนอแนะจากผู้เข้าอบรม</h3><div class="sub">ไม่ระบุชื่อผู้ตอบ · ' + fmtN(x.suggestionCount || 0) + ' รายการ</div></div></div>' + sug + '</div></div>';
+  return h;
+}
+
 /* ---------- 2. ทำแบบทดสอบ (อสม. ไม่ต้อง Login) ---------- */
 const DRAFT_KEY = 'bn_exam_draft';
 function examSteps(cur) {
-  const steps = [['session', 'เลือกรอบอบรม'], ['info', 'กรอกชื่อ–สกุล'], ['confirm', 'ตรวจสอบข้อมูล'], ['taking', 'ทำแบบทดสอบ'], ['result', 'ผลการทดสอบ']];
+  const sat = cur === 'survey' || cur === 'satDone' || (S.exam && S.exam.prefer === 'SAT' && ['session', 'info', 'confirm'].indexOf(cur) >= 0);
+  const steps = sat ? [['session', 'เลือกรอบอบรม'], ['info', 'กรอกชื่อ–สกุล'], ['confirm', 'ตรวจสอบข้อมูล'], ['survey', 'ทำแบบประเมิน'], ['satDone', 'ส่งเรียบร้อย']]
+    : [['session', 'เลือกรอบอบรม'], ['info', 'กรอกชื่อ–สกุล'], ['confirm', 'ตรวจสอบข้อมูล'], ['taking', 'ทำแบบทดสอบ'], ['result', 'ผลการทดสอบ']];
   const idx = steps.findIndex((s) => s[0] === cur || (cur === 'review' && s[0] === 'taking'));
   return '<ol class="steps no-print">' + steps.map((s, i) => '<li class="' + (i === idx ? 'on' : (i < idx ? 'done' : '')) + '"><b>' + (i < idx ? '✓' : i + 1) + '</b>' + s[1] + '</li>').join('') + '</ol>';
 }
@@ -891,6 +981,7 @@ function renderInfo(prev) {
   const p = prev || S.exam.form || {};
   setView('<div class="narrow">' + examSteps('info') + pageHead('กรอกข้อมูลผู้เข้าอบรม', (S.exam.session ? S.exam.session.name + ' · ' + fmtDay(S.exam.session.date) : '')) +
     hint('กรอกชื่อ–นามสกุลให้ตรงกับที่ลงทะเบียน แล้วเลือกหมู่บ้านของท่าน <b>ไม่ต้องใช้รหัสผ่านหรือรหัสผู้เข้าอบรม</b>') +
+    (S.exam.prefer === 'SAT' ? hint('<b>แบบประเมินความพึงพอใจไม่ระบุชื่อผู้ตอบ</b> – ระบบใช้ชื่อเพื่อป้องกันการส่งซ้ำเท่านั้น คำตอบถูกจัดเก็บแยกจากรายชื่อ และไม่มีผู้ใดเห็นคำตอบรายบุคคลของท่าน') : '') +
     '<form class="card" id="infoForm" novalidate>' +
     '<div class="row"><div class="field" style="flex:0 1 160px"><label for="fPrefix">คำนำหน้า</label><select id="fPrefix" name="prefix"><option value="">ไม่ระบุ</option>' + ['นาย', 'นาง', 'นางสาว'].map((x) => '<option' + (p.prefix === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></div>' +
     '<div class="field"><label for="fFirst">ชื่อ <span class="req">*</span></label><input type="text" id="fFirst" name="firstName" autocomplete="given-name" maxlength="60" value="' + esc(p.firstName || '') + '" placeholder="เช่น สมศรี"><div class="ferr">กรุณากรอกชื่อ</div></div></div>' +
@@ -948,16 +1039,132 @@ function renderConfirm() {
     '<button class="btn sm" style="margin-left:auto" id="cfEdit">' + ic('edit', 16) + 'ไม่ใช่ข้อมูลของฉัน</button></div>' +
     '<div class="grid g2">' + d.tests.map((t) => '<div class="test-card' + (t.canStart ? ' can' : '') + (S.exam.prefer === t.type ? ' prefer' : '') + '"><div style="display:flex;gap:8px;align-items:center"><b style="color:var(--dark)">' + esc(t.label) + '</b>' + testStateBadge(t) + '</div><div class="sub" style="margin:0">' + esc(t.message) + '</div>' +
       (t.canStart ? '<button class="btn primary lg" data-start="' + t.type + '">' + ic('play') + 'เริ่มทำ' + (t.type === 'PRE' ? 'แบบทดสอบก่อนเรียน' : 'แบบทดสอบหลังเรียน') + '</button>' : '') + '</div>').join('') + '</div>' +
+    satCardHtml(d.satisfaction) +
     '<div class="row" style="margin-top:14px"><button class="btn" id="cfRefresh">' + ic('refresh', 18) + 'ตรวจสอบสถานะอีกครั้ง</button><button class="btn" id="cfHome">' + ic('dash', 18) + 'กลับหน้าแรก</button></div></div>';
   setView(h);
   $('#cfEdit').onclick = () => renderInfo();
   $('#cfHome').onclick = () => { S.exam = null; go('dashboard'); };
   $('#cfRefresh').onclick = async () => {
-    try { const r = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult.tests = r.tests; renderConfirm(); }
+    try { const r = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult.tests = r.tests; S.exam.idResult.satisfaction = r.satisfaction; renderConfirm(); }
     catch (e) { showErr(e); if (e.code === 'TICKET_EXPIRED') renderInfo(); }
   };
   $$('[data-start]').forEach((b) => b.onclick = () => showInstructions(b.dataset.start));
+  const sv = $('[data-survey]'); if (sv) sv.onclick = () => startSurvey();
+  if (S.exam.prefer === 'SAT') { const c = $('.sat-card'); if (c) c.scrollIntoView({ block: 'center' }); }
 }
+
+/* ---------- 2B. แบบประเมินความพึงพอใจ (ไม่ต้อง Login / ไม่ระบุชื่อผู้ตอบ) ---------- */
+function satCardHtml(sv) {
+  if (!sv) return '';
+  return '<div class="test-card sat-card' + (sv.canStart ? ' can' : '') + (S.exam.prefer === 'SAT' ? ' prefer' : '') + '" style="margin-top:16px">' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + ic('smile', 22) + '<b style="color:var(--dark)">' + esc(sv.label) + '</b>' + testStateBadge(sv) + '</div>' +
+    '<div class="sub" style="margin:0">' + esc(sv.message) + '</div>' +
+    (sv.canStart ? '<button class="btn primary lg" data-survey>' + ic('smile') + 'เริ่มทำแบบประเมินความพึงพอใจ</button>' : '') + '</div>';
+}
+async function refreshStatus() {
+  try { const r = await api('getMyTestStatus', { ticket: S.exam.ticket }); S.exam.idResult = Object.assign(S.exam.idResult || {}, { status: 'FOUND', message: 'ข้อมูลของท่าน', participant: r.participant, tests: r.tests, satisfaction: r.satisfaction }); renderConfirm(); }
+  catch (e) { showErr(e); renderInfo(); }
+}
+async function startSurvey() {
+  try {
+    const f = await withLoading(api('getSatisfactionForm', { ticket: S.exam.ticket }), 'กำลังโหลดแบบประเมิน…');
+    S.exam.prefer = 'SAT';
+    S.exam.survey = { form: f, answers: {}, suggestion: '' };
+    S.exam.phase = 'survey';
+    renderSurvey();
+    window.scrollTo(0, 0);
+  } catch (e) {
+    showErr(e);
+    if (e.code === 'TICKET_EXPIRED') renderInfo();
+    else if (['ALREADY_DONE', 'SURVEY_CLOSED', 'NOT_INSTALLED'].indexOf(e.code) >= 0) refreshStatus();
+  }
+}
+function surveyAnswered() { return Object.keys(S.exam.survey.answers).length; }
+function renderSurvey() {
+  const sv = S.exam.survey, f = sv.form, tot = f.items.length;
+  const n = surveyAnswered();
+  setView('<div class="narrow">' + examSteps('survey') + pageHead('แบบประเมินความพึงพอใจต่อการอบรม', f.session.name + ' · ' + f.session.dateTh) +
+    hint('แบบประเมินนี้<b>ไม่ระบุชื่อผู้ตอบ</b> กรุณาเลือกระดับความพึงพอใจที่ตรงกับความคิดเห็นของท่านให้ครบทั้ง ' + tot + ' ข้อ<br><b>5</b> = มากที่สุด · <b>4</b> = มาก · <b>3</b> = ปานกลาง · <b>2</b> = น้อย · <b>1</b> = น้อยที่สุด') +
+    '<div class="exam-top"><div class="exam-meta"><b style="color:var(--dark)">' + ic('smile', 18) + ' ตอบแล้ว <span id="svCount">' + n + '</span> / ' + tot + ' ข้อ</b></div><div class="progress"><div id="svBar" style="width:' + (n / tot * 100) + '%"></div></div></div>' +
+    f.items.map((it) => {
+      const a = sv.answers[it.no];
+      return '<div class="card sv-item' + (a ? ' done' : '') + '" id="svi' + it.no + '"><div class="sv-q"><span class="sv-no">' + it.no + '</span><div>' + esc(it.text) + '</div></div>' +
+        '<div class="sv-scale" role="radiogroup" aria-label="ข้อ ' + it.no + '">' + f.scale.map((s) => '<button type="button" class="sv-opt' + (a === s.value ? ' sel' : '') + '" role="radio" aria-checked="' + (a === s.value) + '" data-no="' + it.no + '" data-v="' + s.value + '"><b>' + s.value + '</b><span>' + esc(s.label) + '</span></button>').join('') + '</div>' +
+        '<div class="ferr">กรุณาเลือกระดับความพึงพอใจของข้อนี้</div></div>';
+    }).join('') +
+    '<div class="card sv-item"><div class="field" style="margin:0"><label for="svSug">ข้อเสนอแนะเพิ่มเติม (ไม่บังคับ)</label><textarea id="svSug" maxlength="' + f.suggestionMax + '" placeholder="สิ่งที่ประทับใจ หรือสิ่งที่ควรปรับปรุงในการอบรมครั้งต่อไป">' + esc(sv.suggestion) + '</textarea>' +
+    '<div class="help">กรุณาอย่าระบุชื่อหรือข้อมูลส่วนตัวในช่องนี้</div><div class="sv-count"><span id="svLen">' + sv.suggestion.length + '</span> / ' + f.suggestionMax + '</div></div></div>' +
+    '<div class="row" style="margin-top:6px"><button class="btn lg" id="svBack">' + ic('left') + 'ย้อนกลับ</button><button class="btn primary lg" style="flex:1" id="svSubmit">' + ic('check') + 'ส่งแบบประเมิน</button></div></div>');
+  $$('.sv-opt').forEach((b) => b.onclick = () => {
+    const no = Number(b.dataset.no), v = Number(b.dataset.v);
+    sv.answers[no] = v;
+    $$('.sv-opt[data-no="' + no + '"]').forEach((x) => { const on = x === b; x.classList.toggle('sel', on); x.setAttribute('aria-checked', on); });
+    const card = $('#svi' + no); card.classList.add('done'); card.classList.remove('invalid');
+    const c = surveyAnswered(); $('#svCount').textContent = c; $('#svBar').style.width = (c / tot * 100) + '%';
+  });
+  $('#svSug').oninput = (e) => { sv.suggestion = e.target.value; $('#svLen').textContent = e.target.value.length; };
+  $('#svBack').onclick = async () => {
+    if (surveyAnswered() && !(await confirmBox('ยังไม่ได้ส่งแบบประเมิน คำตอบที่เลือกไว้จะหายไป ต้องการย้อนกลับหรือไม่?', { ok: 'ย้อนกลับ' }))) return;
+    S.exam.survey = null; S.exam.phase = 'confirm'; refreshStatus();
+  };
+  $('#svSubmit').onclick = async () => {
+    const missing = f.items.filter((it) => !sv.answers[it.no]).map((it) => it.no);
+    if (missing.length) { markSurveyMissing(missing); return; }
+    const ok = await confirmBox('ยืนยันส่งแบบประเมินความพึงพอใจ? เมื่อส่งแล้วจะไม่สามารถแก้ไขได้', { ok: 'ส่งแบบประเมิน', title: 'ยืนยันการส่งแบบประเมิน' });
+    if (ok) submitSurvey();
+  };
+}
+function markSurveyMissing(missing) {
+  missing.forEach((no) => { const c = $('#svi' + no); if (c) c.classList.add('invalid'); });
+  const first = $('#svi' + missing[0]); if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  toast('ยังไม่ได้ตอบ ' + missing.length + ' ข้อ (ข้อ ' + missing.join(', ') + ') กรุณาตอบให้ครบทุกข้อก่อนส่ง', 'warn');
+}
+async function submitSurvey() {
+  if (S.submitting) return;
+  S.submitting = true;
+  const sv = S.exam.survey;
+  const payload = { surveyToken: sv.form.surveyToken, answers: sv.answers, suggestion: sv.suggestion };
+  let lastErr = null;
+  loading(true, 'กำลังส่งแบบประเมิน…');
+  try {
+    for (let a = 0; a < APP_CONFIG.SUBMIT_RETRY; a++) {
+      try {
+        const r = await api('submitSatisfaction', payload);
+        S.exam.survey = null; S.exam.phase = 'satDone'; S.exam.satResult = r;
+        renderSurveyDone();
+        return;
+      } catch (e) {
+        lastErr = e;
+        if (['BUSY', 'NETWORK', 'TIMEOUT'].indexOf(e.code) < 0) break;
+        $('#loadingText').textContent = 'ระบบกำลังบันทึก กรุณารอสักครู่… (ครั้งที่ ' + (a + 2) + ')';
+        await sleep(2000 + a * 1500);
+      }
+    }
+  } finally { loading(false); S.submitting = false; }
+  if (lastErr && lastErr.code === 'INCOMPLETE') { markSurveyMissing((lastErr.extra && lastErr.extra.missing) || []); return; }
+  if (lastErr && lastErr.code === 'VALIDATION') { toast(lastErr.message, 'warn'); return; }
+  if (lastErr && ['ALREADY_DONE', 'INVALID_TOKEN', 'SURVEY_EXPIRED', 'SURVEY_CLOSED', 'SESSION_CLOSED', 'NOT_INSTALLED'].indexOf(lastErr.code) >= 0) {
+    S.exam.survey = null; S.exam.phase = 'confirm';
+    setView('<div class="narrow">' + examSteps('satDone') + '<div class="card">' + hint(esc(lastErr.message), lastErr.code === 'ALREADY_DONE' ? 'warn' : 'err') + '<div class="row"><button class="btn lg" id="erBack">' + ic('list') + 'กลับไปหน้าข้อมูลของฉัน</button><button class="btn lg primary" id="erHome">กลับหน้าแรก</button></div></div></div>');
+    $('#erBack').onclick = () => refreshStatus();
+    $('#erHome').onclick = () => { S.exam = null; go('dashboard'); };
+    return;
+  }
+  openModal({ title: 'ยังส่งแบบประเมินไม่สำเร็จ', size: 'sm', sticky: true, body: hint(esc(lastErr ? lastErr.message : 'ไม่ทราบสาเหตุ'), 'err') + '<p>คำตอบของท่านยังอยู่ในหน้านี้ กรุณาตรวจสอบอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง"</p>',
+    actions: [{ label: 'ปิด' }, { label: 'ส่งอีกครั้ง', cls: 'primary', icon: 'refresh', onClick: () => { submitSurvey(); } }] });
+}
+function renderSurveyDone() {
+  const r = S.exam.satResult || {};
+  setView('<div class="narrow">' + examSteps('satDone') + '<div class="card result">' + ic('check', 44) + '<h2 style="margin-top:6px">' + (r.duplicate ? 'แบบประเมินนี้ถูกบันทึกไว้แล้ว' : 'ส่งแบบประเมินเรียบร้อยแล้ว') + '</h2>' +
+    '<div class="sub">' + esc(r.sessionName || '') + (r.submittedDateTh ? ' · ' + esc(r.submittedDateTh) : '') + '</div>' +
+    '<p style="font-size:1.08rem;color:var(--dark);margin:12px 0">' + esc(r.message || 'ขอบคุณสำหรับความคิดเห็นของท่าน') + '</p>' +
+    hint('คำตอบของท่านถูกบันทึกแบบ<b>ไม่ระบุชื่อ</b> และนำไปใช้ปรับปรุงการอบรมครั้งต่อไปเท่านั้น') +
+    '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn lg" id="sdHome">' + ic('dash') + 'กลับหน้าแรก</button><button class="btn primary lg" id="sdNext">' + ic('users') + 'ผู้เข้าอบรมคนถัดไป</button></div>' +
+    '<p class="sub" style="margin-top:12px">เพื่อความเป็นส่วนตัว เมื่อใช้เครื่องร่วมกัน กรุณากด "ผู้เข้าอบรมคนถัดไป"</p></div></div>');
+  $('#sdHome').onclick = () => { S.exam = null; go('dashboard'); };
+  $('#sdNext').onclick = () => { const sid = S.exam.sessionId, sess = S.exam.session; S.exam = { phase: 'info', sessionId: sid, session: sess, prefer: 'SAT' }; renderInfo({}); };
+}
+
 function showInstructions(type) {
   const st = S.config.settings || {};
   const mins = Number(st.EXAM_TIME_MINUTES || 0);
@@ -978,7 +1185,7 @@ async function startExamNow(type) {
   } catch (e) {
     showErr(e);
     if (e.code === 'TICKET_EXPIRED') renderInfo();
-    else if (e.code === 'ALREADY_DONE' || e.code === 'TEST_CLOSED') { try { const r = await api('getMyTestStatus', { ticket: S.exam.ticket }); S.exam.idResult.tests = r.tests; renderConfirm(); } catch (x) { } }
+    else if (e.code === 'ALREADY_DONE' || e.code === 'TEST_CLOSED') { try { const r = await api('getMyTestStatus', { ticket: S.exam.ticket }); S.exam.idResult.tests = r.tests; S.exam.idResult.satisfaction = r.satisfaction; renderConfirm(); } catch (x) { } }
   }
 }
 function saveDraft() {
@@ -1108,14 +1315,17 @@ function renderResult() {
   } else h += '<p>ระบบบันทึกคะแนนของท่านแล้ว เจ้าหน้าที่จะแจ้งผลภายหลัง</p>';
   if (r.timedOut) h += hint('ส่งอัตโนมัติเมื่อหมดเวลา ข้อที่ยังไม่ได้ตอบนับเป็นข้อที่ตอบไม่ถูก', 'warn');
   if (r.duplicate) h += hint('แบบทดสอบนี้ถูกบันทึกไว้ก่อนแล้ว ระบบแสดงผลเดิม (ไม่บันทึกซ้ำ)');
+  const satOk = r.testType === 'POST' && S.config.settings && S.config.settings.SATISFACTION_ENABLED !== false;
+  if (satOk) h += '<div class="test-card can" style="margin-top:16px;text-align:left"><b style="color:var(--dark)">' + ic('smile', 20) + ' ช่วยประเมินความพึงพอใจต่อการอบรม</b><div class="sub" style="margin:0">10 ข้อ ใช้เวลาประมาณ 3 นาที · ไม่ระบุชื่อผู้ตอบ</div><button class="btn primary lg" id="rsSat">' + ic('smile') + 'ทำแบบประเมินความพึงพอใจ</button></div>';
   h += '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn lg" id="rsOther">' + ic('list') + 'กลับไปหน้าแบบทดสอบของฉัน</button><button class="btn primary lg" id="rsNext">' + ic('users') + 'ผู้เข้าอบรมคนถัดไป</button></div>' +
     '<p class="sub" style="margin-top:12px">เพื่อความเป็นส่วนตัว เมื่อใช้เครื่องร่วมกัน กรุณากด "ผู้เข้าอบรมคนถัดไป"</p></div></div>';
   setView(h);
   $('#rsNext').onclick = () => { const sid = S.exam.sessionId, sess = S.exam.session; S.exam = { phase: 'info', sessionId: sid, session: sess, prefer: '' }; renderInfo({}); };
   $('#rsOther').onclick = async () => {
-    try { const s = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult = Object.assign(S.exam.idResult || {}, { status: 'FOUND', message: 'ข้อมูลของท่าน', participant: s.participant, tests: s.tests }); renderConfirm(); }
+    try { const s = await withLoading(api('getMyTestStatus', { ticket: S.exam.ticket })); S.exam.idResult = Object.assign(S.exam.idResult || {}, { status: 'FOUND', message: 'ข้อมูลของท่าน', participant: s.participant, tests: s.tests, satisfaction: s.satisfaction }); renderConfirm(); }
     catch (e) { showErr(e); S.exam = null; go('exam', {}); }
   };
+  const rs = $('#rsSat'); if (rs) rs.onclick = () => startSurvey();
 }
 
 /* ---------- 3. เปลี่ยนรหัสผ่าน ---------- */
@@ -1481,7 +1691,7 @@ RENDER.reports = async function () {
     '<div class="field grow"><label>รอบอบรม</label><select id="rpSess">' + sessionOptions(ss.sessions, sid) + '</select></div><div class="field"><label>คะแนนกรณีสอบใหม่</label><select id="rpBasis"><option value="">ตามค่าตั้งค่าระบบ</option><option value="LATEST">ครั้งล่าสุด</option><option value="FIRST">ครั้งแรก</option></select></div>' +
     '<button class="btn primary" id="rpGo" style="margin-bottom:0">' + ic('refresh', 18) + 'แสดงรายงาน</button></div>' +
     '<div class="filters" style="margin:0"><div class="field grow"><label>ค้นหาชื่อ–นามสกุล</label><input type="search" id="rpQ"></div><div class="field"><label>หมู่บ้าน</label><select id="rpVil"><option value="">ทั้งหมด</option></select></div><div class="field" style="max-width:130px"><label>หมู่ที่</label><input type="number" id="rpMoo" min="1"></div></div>' +
-    '<p class="sub" style="margin:6px 0 0">PDF: กด "พิมพ์ / PDF" แล้วเลือกเครื่องพิมพ์ "บันทึกเป็น PDF (Save as PDF)" · ' + (S.user.role === 'TRAINER' ? 'วิทยากรส่งออกได้เฉพาะรายงานสรุปและรายงานตามหมู่บ้าน (เว้นแต่ผู้ดูแลระบบเปิดสิทธิ์)' : 'การส่งออกทุกครั้งถูกบันทึกประวัติ') + '</p></div>' +
+    '<p class="sub" style="margin:6px 0 0">PDF: กด "พิมพ์ / PDF" แล้วเลือกเครื่องพิมพ์ "บันทึกเป็น PDF (Save as PDF)" · ' + (S.user.role === 'TRAINER' ? 'วิทยากรส่งออกได้เฉพาะรายงานสรุป รายงานตามหมู่บ้าน และรายงานความพึงพอใจ (เว้นแต่ผู้ดูแลระบบเปิดสิทธิ์)' : 'การส่งออกทุกครั้งถูกบันทึกประวัติ') + '</p></div>' +
     '<div id="rpOut"></div>');
   const show = async () => {
     const type = $('#rpType').value, s = $('#rpSess').value;
@@ -1495,7 +1705,8 @@ RENDER.reports = async function () {
     const vs = $('#rpVil'), cur = vs.value;
     vs.innerHTML = '<option value="">ทั้งหมด</option>' + Object.keys(vils).sort((a, b) => a.localeCompare(b, 'th')).map((v) => '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
     let h = '<div class="card"><div style="text-align:center;margin-bottom:12px"><h2 style="font-size:1.2rem">' + esc(r.title) + '</h2><div class="sub" style="margin:0">' + esc(r.session.project || '') + '<br>' + esc(r.session.name) + ' · วันที่ ' + esc(r.session.dateTh) + (r.session.location ? ' · ' + esc(r.session.location) : '') + '<br>' + esc(r.org) + ' ' + esc(r.area) + '</div><div class="sub" style="margin:4px 0 0">' + esc(r.basisLabel) + ' · ออกรายงาน ' + esc(r.generatedAtTh) + '</div></div>';
-    if (type === 'SUMMARY') h += '<ul class="summary-list" style="margin-bottom:12px">' + r.summaryText.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
+    if (type === 'SATISFACTION') h += hint('รายงานนี้เป็นข้อมูลรวมแบบไม่ระบุตัวตน ระบบไม่จัดเก็บและไม่แสดงคำตอบรายบุคคล · เกณฑ์แปลผล: 4.51–5.00 มากที่สุด · 3.51–4.50 มาก · 2.51–3.50 ปานกลาง · 1.51–2.50 น้อย · 1.00–1.50 น้อยที่สุด');
+    if (type === 'SUMMARY' || type === 'SATISFACTION') h += '<ul class="summary-list" style="margin-bottom:12px">' + r.summaryText.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>';
     r.tables.forEach((t, i) => { h += (t.title ? '<h3 style="margin:14px 0 6px">' + esc(t.title) + '</h3>' : '') + '<div id="rpT' + i + '"></div>' + (t.legend ? '<div class="sub" style="margin-top:8px">' + t.legend.map(esc).join('<br>') + '</div>' : ''); });
     h += '<div class="print-only" style="margin-top:30px"><div style="display:flex;justify-content:space-around;text-align:center"><div>ลงชื่อ ..................................................<br>ผู้รายงาน</div><div>ลงชื่อ ..................................................<br>ผู้รับผิดชอบโครงการ</div></div></div></div>';
     $('#rpOut').innerHTML = h;
